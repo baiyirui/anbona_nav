@@ -190,7 +190,6 @@ function anbona_submit_review($id, $approve)
     $post->Metas->anbona_url  = (string) $row['url'];
     $post->Metas->anbona_icon = (string) $row['icon'];
     $post->Save();
-    anbona_favicon_for_post($post);
 
     $zbp->db->Query('UPDATE `' . $t . '` SET `status` = 1, `postid` = ' . (int) $post->ID
         . ' WHERE `id` = ' . $id);

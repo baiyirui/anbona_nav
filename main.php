@@ -7,7 +7,6 @@ require '../../../zb_system/function/c_system_base.php';
 require '../../../zb_system/function/c_system_admin.php';
 $zbp->Load();
 require_once dirname(__FILE__) . '/icon-lib.php';
-require_once dirname(__FILE__) . '/favicon-lib.php';
 require_once dirname(__FILE__) . '/submit-lib.php';
 
 $anbona_theme_id = basename(str_replace('\\', '/', dirname(__FILE__)));
@@ -37,7 +36,6 @@ if (isset($_POST['anbona_form'])) {
         $c->field_url     = anbona_admin_field('field_url', 'anbona_url');
         $c->field_icon    = anbona_admin_field('field_icon', 'anbona_icon');
         $c->submit_on     = isset($_POST['submit_on']) ? '1' : '0';
-        $c->favicon_on    = isset($_POST['favicon_on']) ? '1' : '0';
     } elseif ($form === 'color') {
         $act = 'color_set';
         $c->color_scheme    = anbona_admin_p('color_scheme', 'blue');
@@ -67,18 +65,6 @@ if (isset($_POST['anbona_form'])) {
         $act = 'css_set';
         $c->custom_css  = isset($_POST['custom_css']) ? (string) $_POST['custom_css'] : '';
         $c->footer_code = isset($_POST['footer_code']) ? (string) $_POST['footer_code'] : '';
-    } elseif ($form === 'favicon_scan') {
-        $act = 'base_set';
-        $anbona_scan = anbona_favicon_scan(200);
-        $zbp->SetHint('good', '图标扫描完成：成功 ' . $anbona_scan['ok'] . ' 个，失败/跳过 ' . $anbona_scan['fail'] . ' 个');
-        Redirect('main.php?act=base_set');
-        exit;
-    } elseif ($form === 'favicon_clear') {
-        $act = 'base_set';
-        $anbona_cleared = anbona_favicon_clear();
-        $zbp->SetHint('good', '已清空 ' . $anbona_cleared . ' 个图标缓存文件');
-        Redirect('main.php?act=base_set');
-        exit;
     } elseif ($form === 'submit') {
         // 审核动作不写配置，直接处理结果后跳回审核页
         $anbona_rid = (int) anbona_admin_p('review_id', 0);
@@ -274,11 +260,6 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td class="anbona-tip">前台入口：<code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/submit-form.php</code>；提交后到「站点审核」处理</td>
 </tr>
 <tr>
-  <td align="center"><b>自动站点图标</b></td>
-  <td><label><input type="checkbox" name="favicon_on" value="1"<?php echo anbona_favicon_on() ? ' checked="checked"' : ''; ?> /> 自动抓取并缓存网址 favicon</label></td>
-  <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>，前台只读本地文件</td>
-</tr>
-<tr>
   <td align="center"><b>暗夜模式选项</b></td>
   <td>
     <?php $anbona_nm = anbona_admin_cfg('night_mode','auto'); ?>
@@ -329,20 +310,6 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
 </table>
 <input type="submit" class="button anbona-save" value="保存基础设置" />
 </form>
-<?php if (anbona_favicon_on()) { ?>
-<div class="anbona-tip" style="margin-top:10px">
-  <form method="post" action="" style="display:inline">
-    <?php anbona_admin_csrf(); ?>
-    <input type="hidden" name="anbona_form" value="favicon_scan" />
-    <input type="submit" class="button" value="扫描并抓取图标（每次最多 200 篇）" />
-  </form>
-  <form method="post" action="" style="display:inline;margin-left:8px">
-    <?php anbona_admin_csrf(); ?>
-    <input type="hidden" name="anbona_form" value="favicon_clear" />
-    <input type="submit" class="button" value="清空图标缓存" />
-  </form>
-</div>
-<?php } ?>
 <?php } ?>
 
 <?php if ($act === 'color_set') { ?>
@@ -653,7 +620,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 
 <?php if ($act === 'about') { ?>
 <div class="anbona-about">
-<h2>安博纳导航Nav主题 v1.6.0</h2>
+<h2>安博纳导航Nav主题 v1.5.0</h2>
 <p>一套完全原创、基于 Z-BlogPHP 的全屏自适应网址导航主题：纯亮蓝顶栏与极浅蓝白搜索横幅、固定左侧分类航道、原创几何插画与线条图标、自适应网址卡片网格，并内置完整的后台主题配置。</p>
 <p><b>演示站：</b><a href="https://cp.abn.cn/" target="_blank" rel="noopener">https://cp.abn.cn/</a>　　<b>主题主页：</b><a href="https://www.abn.cn/" target="_blank" rel="noopener">https://www.abn.cn/</a></p>
 <p><b>功能亮点</b></p>
@@ -670,7 +637,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 11. 网址块列数（2–10 列或自适应）与每分类显示条数（全局默认 + 逐分类覆盖）均可后台配置。<br/>
 12. 提交好站：访客通过主题内 <code>submit-form.php</code> 提交站点，后台「站点审核」通过后自动发布为导航文章。</p>
 <p><b>数据字段说明</b>：网址跳转地址 = 文章自定义字段 <code>anbona_url</code>（留空跳文章页）；站点图标 = <code>anbona_icon</code>（留空自动取标题首字生成彩色图标）；两个字段名均可在「基础设置」中修改；一级分类自动作为首页分区与左侧航道。</p>
-<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.6.0）。</p>
+<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.5.0）。</p>
 </div>
 <?php } ?>
 
