@@ -236,22 +236,34 @@ function anbona_favicon_hook_save($post)
     anbona_favicon_for_post($post);
 }
 
-/** 批量扫描已有文章，返回 processed/failed 统计 */
-function anbona_favicon_scan($limit = 200)
+/**
+ * 分批扫描已有文章，返回 ok/fail/processed/next/total 统计。
+ * $offset 为已处理篇数，$limit 为本批量；配合后台 JS 分批调用避免单次请求超时。
+ */
+function anbona_favicon_scan($limit = 10, $offset = 0)
 {
-    $limit = max(1, min(1000, (int) $limit));
+    $limit = max(1, min(50, (int) $limit));
+    $offset = max(0, (int) $offset);
     $ok = 0;
     $fail = 0;
-    $list = GetList($limit, null, null, null, null, null, array('has_subcate' => true));
+    $processed = 0;
+    $list = GetList(9999, null, null, null, null, null, array('has_subcate' => true));
+    $total = is_array($list) ? count($list) : 0;
     if (is_array($list)) {
-        foreach ($list as $post) {
+        $items = array_slice($list, $offset, $limit);
+        foreach ($items as $post) {
+            $processed++;
             $url = anbona_meta($post, 'anbona_url');
             if ($url === '') { continue; }
             $r = anbona_favicon_fetch($url);
             if ($r === '') { $fail++; } else { $ok++; }
         }
     }
-    return array('ok' => $ok, 'fail' => $fail);
+    $next = $offset + $processed;
+    return array(
+        'ok' => $ok, 'fail' => $fail, 'processed' => $processed,
+        'next' => $next, 'total' => $total, 'done' => ($next >= $total),
+    );
 }
 
 /** 清空本地图标缓存 */

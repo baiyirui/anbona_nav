@@ -66,10 +66,18 @@ if (isset($_POST['anbona_form'])) {
         $act = 'css_set';
         $c->custom_css  = isset($_POST['custom_css']) ? (string) $_POST['custom_css'] : '';
         $c->footer_code = isset($_POST['footer_code']) ? (string) $_POST['footer_code'] : '';
+    } elseif ($form === 'favicon_scan_ajax') {
+        // 分批扫描：每批 10 篇，返回 JSON 供后台进度条实时显示，避免单次请求超时
+        $anbona_offset = isset($_POST['offset']) ? max(0, (int) $_POST['offset']) : 0;
+        $anbona_scan = anbona_favicon_scan(10, $anbona_offset);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($anbona_scan);
+        exit;
     } elseif ($form === 'favicon_scan') {
+        // 无 JS 降级：保持原同步扫描（可能耗时较长）
         $act = 'base_set';
-        $anbona_scan = anbona_favicon_scan(200);
-        $zbp->SetHint('good', '图标扫描完成：成功 ' . $anbona_scan['ok'] . ' 个，失败/跳过 ' . $anbona_scan['fail'] . ' 个');
+        $anbona_scan = anbona_favicon_scan(10);
+        $zbp->SetHint('good', '本批图标扫描完成：成功 ' . $anbona_scan['ok'] . ' 个，失败/跳过 ' . $anbona_scan['fail'] . ' 个；如需继续请再次点击');
         Redirect('main.php?act=base_set');
         exit;
     } elseif ($form === 'favicon_clear') {
@@ -210,6 +218,10 @@ function anbona_admin_upload_row($label, $type, $file, $tip)
 .anbona-cfg .anbona-save {float:none;width:auto;height:auto;margin:16px 0 0;padding:8px 30px;text-align:center;line-height:1.5;white-space:nowrap;}
 .anbona-cfg .anbona-fav-ops {margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;}
 .anbona-cfg .anbona-fav-ops .button {float:none;width:auto;height:auto;margin:0;padding:5px 14px;text-align:center;line-height:1.5;white-space:nowrap;}
+.anbona-cfg .anbona-fav-progress {margin-top:10px;max-width:420px;}
+.anbona-cfg .anbona-fav-bar {height:12px;background:#e8eef6;border-radius:6px;overflow:hidden;}
+.anbona-cfg .anbona-fav-bar span {display:block;height:100%;width:0;background:linear-gradient(90deg,#2e6fe8,#29eac4);transition:width .2s;}
+.anbona-cfg .anbona-fav-progress p {margin:5px 0 0;color:#5a6472;font-size:12px;}
 .anbona-swatches {display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px;}
 .anbona-swatch {display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border:1px solid #e0e6ef;border-radius:5px;cursor:pointer;font-size:13px;background:#fff;}
 .anbona-swatch i {display:block;width:26px;height:26px;border-radius:4px;}
@@ -279,9 +291,14 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td><label><input type="checkbox" name="favicon_on" value="1"<?php echo anbona_favicon_on() ? ' checked="checked"' : ''; ?> /> 自动抓取并缓存网址 favicon</label>
 <?php if (anbona_favicon_on()) { ?>
     <div class="anbona-fav-ops">
-      <button type="submit" form="anbona-fav-scan-form" class="button">扫描并抓取图标（每次最多 200 篇）</button>
+      <button type="button" class="button" id="anbona-fav-scan-btn" onclick="anbonaFavScanStart()">扫描并抓取图标（分批自动进行）</button>
       <button type="submit" form="anbona-fav-clear-form" class="button">清空图标缓存</button>
     </div>
+    <div id="anbona-fav-progress" class="anbona-fav-progress" style="display:none">
+      <div class="anbona-fav-bar"><span id="anbona-fav-bar-inner"></span></div>
+      <p id="anbona-fav-progress-text">准备中…</p>
+    </div>
+    <noscript><button type="submit" form="anbona-fav-scan-form" class="button">扫描并抓取图标（无脚本降级，每批 10 篇）</button></noscript>
 <?php } ?>
   </td>
   <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>。缓存未命中时，前台自动回退目标站 <code>/favicon.ico</code>（外站兜底，可在下方关闭）。</td>
@@ -678,6 +695,47 @@ foreach ((array) $zbp->categories as $anbona_c) {
 </div>
 <script type="text/javascript">
 ActiveTopMenu("topmenu_anbona_nav");
+/* 分批抓取 favicon：每批 10 篇，实时进度，避免单次请求超时（HTTP 524） */
+let anbonaFavRunning = false;
+function anbonaFavScanStart(){
+  if(anbonaFavRunning){return;}
+  anbonaFavRunning = true;
+  let btn = document.getElementById('anbona-fav-scan-btn');
+  let box = document.getElementById('anbona-fav-progress');
+  let bar = document.getElementById('anbona-fav-bar-inner');
+  let txt = document.getElementById('anbona-fav-progress-text');
+  if(btn){btn.disabled = true; btn.textContent = '扫描中，请稍候…';}
+  if(box){box.style.display = 'block';}
+  let offset = 0, ok = 0, fail = 0, total = 0;
+  function step(){
+    let fd = new FormData();
+    fd.append('anbona_form','favicon_scan_ajax');
+    fd.append('offset',String(offset));
+    let ct = document.querySelector('input[name="csrfToken"]');
+    if(ct){fd.append('csrfToken',ct.value);}
+    fetch(window.location.href, {method:'POST', body:fd, credentials:'same-origin'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d || typeof d.ok === 'undefined'){throw new Error('bad response');}
+        ok += d.ok; fail += d.fail; total = d.total || total;
+        offset = d.next;
+        let pct = total ? Math.min(100, Math.round(offset/total*100)) : 0;
+        if(bar){bar.style.width = pct + '%';}
+        if(txt){txt.textContent = '进度 ' + offset + ' / ' + total + '（' + pct + '%）　成功 ' + ok + '，失败/跳过 ' + fail; }
+        if(d.done){
+          if(txt){txt.textContent = '完成：成功 ' + ok + ' 个，失败/跳过 ' + fail + ' 个，共 ' + total + ' 篇';}
+          if(btn){btn.disabled = false; btn.textContent = '重新扫描并抓取图标（分批自动进行）';}
+          anbonaFavRunning = false;
+        } else { step(); }
+      })
+      .catch(function(e){
+        if(txt){txt.textContent = '扫描中断：' + (e && e.message ? e.message : '请求失败') + '。已处理 ' + offset + ' 篇，可再次点击继续。';}
+        if(btn){btn.disabled = false; btn.textContent = '继续扫描图标';}
+        anbonaFavRunning = false;
+      });
+  }
+  step();
+}
 let anbonaIconId = 0;
 function anbonaOpenIcons(id){
   anbonaIconId=id;
