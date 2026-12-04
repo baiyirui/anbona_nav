@@ -5,3 +5,4 @@ docs
 *.zba
 *.html
 _probe
+cache/

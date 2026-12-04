@@ -1,12 +1,13 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.5.0 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.6.0 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
  */
 
 require_once dirname(__FILE__) . '/icon-lib.php';
+require_once dirname(__FILE__) . '/favicon-lib.php';
 require_once dirname(__FILE__) . '/submit-lib.php';
 
 /** 当前主题目录名（等于主题 ID，兼容上架后被改名的情况） */
@@ -375,11 +376,12 @@ function anbona_url($a)
     return $u;
 }
 
-/** 站点图标：优先自定义字段，没有时返回空（模板改用首字色块） */
+/** 站点图标：手动字段优先；留空时用本地缓存的 favicon，再没有才由模板显示首字色块 */
 function anbona_icon($a)
 {
     $i = anbona_meta($a, 'field_icon', 'anbona_icon');
-    return strlen($i) > 4 ? $i : '';
+    if (strlen($i) > 4) { return $i; }
+    return anbona_favicon_for_post($a);
 }
 
 /** 简介：摘要优先，其次正文；去标签、压空白、截断 */
@@ -427,6 +429,7 @@ RegisterPlugin(anbona_id(), 'ActivePlugin_anbona_nav');
 function ActivePlugin_anbona_nav()
 {
     Add_Filter_Plugin('Filter_Plugin_Admin_TopMenu', 'anbona_nav_AddMenu');
+    Add_Filter_Plugin('Filter_Plugin_Post_Save', 'anbona_favicon_hook_save');
 }
 
 /** 后台顶部菜单加入主题配置入口 */
