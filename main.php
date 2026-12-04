@@ -209,6 +209,8 @@ function anbona_admin_upload_row($label, $type, $file, $tip)
 .anbona-cfg textarea {width:98%;font-family:Consolas,Monaco,monospace;}
 .anbona-cfg .anbona-tip {color:#8a93a3;font-size:12px;}
 .anbona-cfg .anbona-save {margin:16px 0 0;padding:9px 30px;}
+.anbona-cfg .anbona-fav-ops {margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;}
+.anbona-cfg .anbona-fav-ops .button {float:none;width:auto;height:auto;margin:0;padding:5px 14px;text-align:center;line-height:1.5;white-space:nowrap;}
 .anbona-swatches {display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px;}
 .anbona-swatch {display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border:1px solid #e0e6ef;border-radius:5px;cursor:pointer;font-size:13px;background:#fff;}
 .anbona-swatch i {display:block;width:26px;height:26px;border-radius:4px;}
@@ -275,8 +277,15 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
 </tr>
 <tr>
   <td align="center"><b>自动站点图标</b></td>
-  <td><label><input type="checkbox" name="favicon_on" value="1"<?php echo anbona_favicon_on() ? ' checked="checked"' : ''; ?> /> 自动抓取并缓存网址 favicon</label></td>
-  <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>，前台只读本地文件</td>
+  <td><label><input type="checkbox" name="favicon_on" value="1"<?php echo anbona_favicon_on() ? ' checked="checked"' : ''; ?> /> 自动抓取并缓存网址 favicon</label>
+<?php if (anbona_favicon_on()) { ?>
+    <div class="anbona-fav-ops">
+      <button type="submit" form="anbona-fav-scan-form" class="button">扫描并抓取图标（每次最多 200 篇）</button>
+      <button type="submit" form="anbona-fav-clear-form" class="button">清空图标缓存</button>
+    </div>
+<?php } ?>
+  </td>
+  <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>，前台只读本地文件。批量扫描与清空缓存用左侧按钮。</td>
 </tr>
 <tr>
   <td align="center"><b>暗夜模式选项</b></td>
@@ -330,18 +339,15 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
 <input type="submit" class="button anbona-save" value="保存基础设置" />
 </form>
 <?php if (anbona_favicon_on()) { ?>
-<div class="anbona-tip" style="margin-top:10px">
-  <form method="post" action="" style="display:inline">
-    <?php anbona_admin_csrf(); ?>
-    <input type="hidden" name="anbona_form" value="favicon_scan" />
-    <input type="submit" class="button" value="扫描并抓取图标（每次最多 200 篇）" />
-  </form>
-  <form method="post" action="" style="display:inline;margin-left:8px">
-    <?php anbona_admin_csrf(); ?>
-    <input type="hidden" name="anbona_form" value="favicon_clear" />
-    <input type="submit" class="button" value="清空图标缓存" />
-  </form>
-</div>
+<!-- 按钮已移至「自动站点图标」行内，此处仅保留提交用表单（form 属性关联），避免 form 嵌套 -->
+<form method="post" action="" id="anbona-fav-scan-form" style="display:none">
+  <?php anbona_admin_csrf(); ?>
+  <input type="hidden" name="anbona_form" value="favicon_scan" />
+</form>
+<form method="post" action="" id="anbona-fav-clear-form" style="display:none">
+  <?php anbona_admin_csrf(); ?>
+  <input type="hidden" name="anbona_form" value="favicon_clear" />
+</form>
 <?php } ?>
 <?php } ?>
 
