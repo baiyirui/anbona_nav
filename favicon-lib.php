@@ -19,7 +19,7 @@ function anbona_favicon_dir()
 }
 
 /** 缓存目录对外 URL */
-function anbona_favicon_url()
+function anbona_favicon_cache_url()
 {
     return anbona_theme_url() . 'cache/favicon/';
 }
@@ -154,7 +154,7 @@ function anbona_favicon_cached($key)
     $dir = anbona_favicon_dir();
     $exts = array('.ico', '.png', '.gif', '.jpg');
     foreach ($exts as $e) {
-        if (file_exists($dir . $key . $e)) { return anbona_favicon_url() . $key . $e; }
+        if (file_exists($dir . $key . $e)) { return anbona_favicon_cache_url() . $key . $e; }
     }
     return file_exists($dir . $key . '.missing') ? '' : null;
 }
@@ -187,7 +187,7 @@ function anbona_favicon_fetch($url)
         if ($ext === '') { continue; }
         @file_put_contents($dir . $key . $ext, $r[0], LOCK_EX);
         @chmod($dir . $key . $ext, 0644);
-        return anbona_favicon_url() . $key . $ext;
+        return anbona_favicon_cache_url() . $key . $ext;
     }
     @file_put_contents($dir . $key . '.missing', date('Y-m-d H:i:s'), LOCK_EX);
     return '';
