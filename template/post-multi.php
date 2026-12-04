@@ -9,7 +9,8 @@ $anbona_bg   = anbona_color($article);
     <a class="anbona-card-mask" href="{$article.Url}" title="查看 {$article.Title} 详情" aria-label="查看 {$article.Title} 详情"></a>
     <div class="anbona-card-top">
         {if $anbona_ico}
-        <img class="anbona-favicon" src="{$anbona_ico}" alt="{$article.Title}">
+        <img class="anbona-favicon" src="{$anbona_ico}" alt="{$article.Title}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+        <span class="anbona-favicon anbona-favicon-text" style="background:{$anbona_bg};display:none">{$anbona_ch}</span>
         {else}
         <span class="anbona-favicon anbona-favicon-text" style="background:{$anbona_bg}">{$anbona_ch}</span>
         {/if}

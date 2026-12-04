@@ -50,7 +50,7 @@ $anbona_e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UT
 echo '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">';
 echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
 echo '<title>提交好站 - ' . $anbona_e($zbp->name) . '</title>';
-echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/style.css?ver=1.5.0') . '">';
+echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/style.css?ver=1.7.0') . '">';
 echo '<style>
 .anbona-submit-wrap{max-width:720px;margin:38px auto 60px;padding:0 18px;}
 .anbona-submit-card{background:#fff;border:1px solid rgba(210,226,252,.9);border-radius:12px;box-shadow:0 4px 20px rgba(40,80,160,.10);padding:28px 30px;}

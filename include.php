@@ -1,12 +1,13 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.5.0 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.7.0 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
  */
 
 require_once dirname(__FILE__) . '/icon-lib.php';
+require_once dirname(__FILE__) . '/favicon-lib.php';
 require_once dirname(__FILE__) . '/submit-lib.php';
 
 /** 当前主题目录名（等于主题 ID，兼容上架后被改名的情况） */
@@ -357,29 +358,46 @@ function anbona_field($key, $default)
     return preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $v) ? $v : $default;
 }
 
-/** 读取文章自定义字段（本主题自有字段体系，字段名由后台配置） */
-function anbona_meta($a, $key, $default)
+/** 读取文章自定义字段（主题固定使用 anbona_* 自有字段） */
+function anbona_meta($a, $name)
 {
-    $f = anbona_field($key, $default);
-    if (isset($a->Metas->$f)) {
-        return trim((string) $a->Metas->$f);
+    if (isset($a->Metas->$name)) {
+        return trim((string) $a->Metas->$name);
     }
     return '';
 }
 
-/** 网址跳转地址：优先自定义字段，没有时退回文章页 */
+/** 网址跳转地址：优先自有字段，没有时退回文章页 */
 function anbona_url($a)
 {
-    $u = anbona_meta($a, 'field_url', 'anbona_url');
+    $u = anbona_meta($a, 'anbona_url');
     if ($u === '') { $u = $a->Url; }
     return $u;
 }
 
-/** 站点图标：优先自定义字段，没有时返回空（模板改用首字色块） */
+/**
+ * 图标地址规范化：若图片地址写成 http://localhost/... ，
+ * 直接在访客浏览器输出会指向访客自己的机器导致裂图，这里换成本站 host。
+ */
+function anbona_icon_url($src)
+{
+    $src = trim((string) $src);
+    if ($src === '') { return ''; }
+    global $zbp;
+    $host = isset($zbp->host) ? rtrim((string) $zbp->host, '/') : '';
+    if ($host !== '') {
+        $src = preg_replace('#^https?://localhost(?=/|:)#i', $host, $src);
+        $src = preg_replace('#^https?://127\.0\.0\.1(?=/|:)#i', $host, $src);
+    }
+    return $src;
+}
+
+/** 站点图标：手动字段优先 → 本地缓存 favicon → 外站兜底；再没有由模板显示首字色块 */
 function anbona_icon($a)
 {
-    $i = anbona_meta($a, 'field_icon', 'anbona_icon');
-    return strlen($i) > 4 ? $i : '';
+    $i = anbona_meta($a, 'anbona_icon');
+    if (strlen($i) > 4) { return anbona_icon_url($i); }
+    return anbona_favicon_for_post($a);
 }
 
 /** 简介：摘要优先，其次正文；去标签、压空白、截断 */
@@ -427,6 +445,44 @@ RegisterPlugin(anbona_id(), 'ActivePlugin_anbona_nav');
 function ActivePlugin_anbona_nav()
 {
     Add_Filter_Plugin('Filter_Plugin_Admin_TopMenu', 'anbona_nav_AddMenu');
+    Add_Filter_Plugin('Filter_Plugin_Post_Save', 'anbona_favicon_hook_save');
+    Add_Filter_Plugin('Filter_Plugin_Edit_Response5', 'anbona_nav_PostFields');
+}
+
+/**
+ * 文章编辑页注入主题自有字段（Z-Blog 原生 FilterMeta 会把所有 meta_ 开头的
+ * POST 自动存入文章 Metas，空值自动删除，因此这里只负责输出输入框）。
+ * 字段名与主题前台读取链一致：anbona_url / anbona_icon / anbona_subtitle / SEO 三件套。
+ */
+function anbona_nav_PostFields()
+{
+    global $article;
+    if (!is_object($article) || $article->Type != 0) { return; }
+
+    $fields = array(
+        array('anbona_url', '网址（需带 http:// 或 https://）', '例如：https://www.baidu.com'),
+        array('anbona_icon', '站点图标', '留空自动抓取 favicon，或填内置图标名 / Emoji'),
+        array('anbona_subtitle', '副标题', '显示在标题下方，留空则不显示'),
+        array('anbona_seo_title', 'SEO 标题', '留空则调用文章标题'),
+        array('anbona_seo_keywords', 'SEO 关键词', '留空则调用文章标签'),
+        array('anbona_seo_description', 'SEO 描述', '留空则调用文章摘要'),
+    );
+    $css = 'margin:5px 3px 0 3px;padding:5px 8px;line-height:1.6;font-size:13px;width:99%;color:#333;border:1px solid #ccd6e4;border-radius:3px;box-sizing:border-box;';
+    echo '<div class="editmod anbona-post-fields" style="margin:8px 0;padding:8px 10px;border:1px solid #e3e8f0;border-radius:4px;">';
+    echo '<div style="font-weight:600;color:#2f5fa8;margin-bottom:4px;">安博纳导航 · 站点字段</div>';
+    foreach ($fields as $f) {
+        $name = $f[0];
+        $val = isset($article->Metas->$name) ? (string) $article->Metas->$name : '';
+        echo '<div class="editmod" style="margin:4px 0;">';
+        echo '<label for="meta_' . $name . '" class="editinputname">' . htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8') . '：</label>';
+        if ($name === 'anbona_seo_description') {
+            echo '<textarea name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" style="' . $css . 'height:5em;">' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</textarea>';
+        } else {
+            echo '<input type="text" name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '" style="' . $css . '" />';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
 }
 
 /** 后台顶部菜单加入主题配置入口 */

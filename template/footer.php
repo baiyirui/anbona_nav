@@ -5,6 +5,6 @@
     </div>
 </footer>
 <button id="anbona-backtop" class="anbona-backtop" type="button" aria-label="回到顶部">&#8593;</button>
-<script src="{$host}zb_users/theme/{$theme}/script/main.js?ver=1.5.0"></script>
+<script src="{$host}zb_users/theme/{$theme}/script/main.js?ver=1.7.0"></script>
 {php}echo anbona_footer_code();{/php}
 {$footer}
