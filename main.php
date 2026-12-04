@@ -36,8 +36,13 @@ if (isset($_POST['anbona_form'])) {
         $c->footer_note   = anbona_admin_p('footer_note', '发现好用的网站，让效率更高一点');
         $c->field_url     = anbona_admin_field('field_url', 'anbona_url');
         $c->field_icon    = anbona_admin_field('field_icon', 'anbona_icon');
+        $anbona_cu = trim((string) (isset($_POST['compat_url']) ? $_POST['compat_url'] : ''));
+        $anbona_ci = trim((string) (isset($_POST['compat_icon']) ? $_POST['compat_icon'] : ''));
+        $c->compat_url    = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_cu) ? $anbona_cu : '';
+        $c->compat_icon   = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_ci) ? $anbona_ci : '';
         $c->submit_on     = isset($_POST['submit_on']) ? '1' : '0';
         $c->favicon_on    = isset($_POST['favicon_on']) ? '1' : '0';
+        $c->favicon_remote = isset($_POST['favicon_remote']) ? '1' : '0';
     } elseif ($form === 'color') {
         $act = 'color_set';
         $c->color_scheme    = anbona_admin_p('color_scheme', 'blue');
@@ -285,7 +290,12 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
     </div>
 <?php } ?>
   </td>
-  <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>，前台只读本地文件。批量扫描与清空缓存用左侧按钮。</td>
+  <td class="anbona-tip">手动填写的站点图标字段优先；留空时按域名缓存到 <code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/cache/favicon/</code>。缓存未命中时，前台自动回退目标站 <code>/favicon.ico</code>（外站兜底，可在下方关闭）。</td>
+</tr>
+<tr>
+  <td align="center"><b>图标外站兜底</b></td>
+  <td><label><input type="checkbox" name="favicon_remote" value="1"<?php echo anbona_on('favicon_remote', 1) ? ' checked="checked"' : ''; ?> /> 缓存失败时前台调用目标站 favicon</label></td>
+  <td class="anbona-tip">开启后，即使本地没缓存到图标，前台也会显示对应网站的图标（会请求目标站 /favicon.ico）。关闭则显示首字色块，前台零外链。</td>
 </tr>
 <tr>
   <td align="center"><b>暗夜模式选项</b></td>
@@ -334,6 +344,16 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td align="center"><b>站点图标字段名</b></td>
   <td><input type="text" name="field_icon" value="<?php echo anbona_admin_e(anbona_admin_cfg('field_icon','anbona_icon')); ?>" /></td>
   <td class="anbona-tip">文章自定义字段名，默认 <code>anbona_icon</code>；留空图标时自动用标题首字生成色块</td>
+</tr>
+<tr>
+  <td align="center"><b>旧网址字段兼容</b></td>
+  <td><input type="text" name="compat_url" value="<?php echo anbona_admin_e(anbona_compat_field('compat_url')); ?>" placeholder="留空表示不启用" /></td>
+  <td class="anbona-tip">老文章若把网址存在其它字段，填该字段名（如 <code>old_url_field</code>），读取时先本主题字段、为空再回退此字段</td>
+</tr>
+<tr>
+  <td align="center"><b>旧图标字段兼容</b></td>
+  <td><input type="text" name="compat_icon" value="<?php echo anbona_admin_e(anbona_compat_field('compat_icon')); ?>" placeholder="留空表示不启用" /></td>
+  <td class="anbona-tip">老文章的封面 / 图标字段名（如 <code>old_icon_field</code>）；图标字段留空时按顺序回退</td>
 </tr>
 </table>
 <input type="submit" class="button anbona-save" value="保存基础设置" />

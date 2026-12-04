@@ -368,10 +368,33 @@ function anbona_meta($a, $key, $default)
     return '';
 }
 
+/** 兼容字段名（后台可配置）：用于读取旧主题遗留的网址/图标字段。返回空串表示未配置。 */
+function anbona_compat_field($key)
+{
+    $v = trim((string) anbona_opt($key, ''));
+    return preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $v) ? $v : '';
+}
+
+/**
+ * 带兼容回退的字段读取：先读本主题主字段，为空再读后台配置的兼容字段。
+ * 兼容字段由用户在后台自行填写，代码不硬编码任何第三方主题前缀。
+ */
+function anbona_meta_compat($a, $key, $default)
+{
+    $v = anbona_meta($a, $key, $default);
+    if ($v !== '') { return $v; }
+    $compat = anbona_compat_field($key === 'field_url' ? 'compat_url' : 'compat_icon');
+    if ($compat === '') { return ''; }
+    if (isset($a->Metas->$compat)) {
+        return trim((string) $a->Metas->$compat);
+    }
+    return '';
+}
+
 /** 网址跳转地址：优先自定义字段，没有时退回文章页 */
 function anbona_url($a)
 {
-    $u = anbona_meta($a, 'field_url', 'anbona_url');
+    $u = anbona_meta_compat($a, 'field_url', 'anbona_url');
     if ($u === '') { $u = $a->Url; }
     return $u;
 }
@@ -379,7 +402,7 @@ function anbona_url($a)
 /** 站点图标：手动字段优先；留空时用本地缓存的 favicon，再没有才由模板显示首字色块 */
 function anbona_icon($a)
 {
-    $i = anbona_meta($a, 'field_icon', 'anbona_icon');
+    $i = anbona_meta_compat($a, 'field_icon', 'anbona_icon');
     if (strlen($i) > 4) { return $i; }
     return anbona_favicon_for_post($a);
 }

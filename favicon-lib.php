@@ -115,23 +115,27 @@ function anbona_favicon_http($url)
     return array($body, strtolower($type), $code);
 }
 
-/** 从首页 HTML 里找 link rel=icon 的地址 */
+/** 从首页 HTML 里找所有 link rel=icon 地址（返回去重后的候选数组） */
 function anbona_favicon_from_html($html, $root, $u)
 {
-    if ($html === '' || !preg_match_all('/<link\b[^>]*>/i', $html, $ms)) { return ''; }
+    $out = array();
+    if ($html === '' || !preg_match_all('/<link\b[^>]*>/i', $html, $ms)) { return $out; }
     foreach ($ms[0] as $tag) {
-        if (!preg_match('/\brel\s*=\s*(["\'])(.*?)\1/i', $tag, $rm)) { continue; }
+        if (!preg_match('/\brel\s*=\s*(["\']?)(.*?)\1(?:\s|>|$)/i', $tag, $rm)) { continue; }
         $rel = strtolower(trim($rm[2]));
         if (!preg_match('/(^|[\s])(?:shortcut\s+)?icon([\s]|$)/i', $rel)) { continue; }
-        if (!preg_match('/\bhref\s*=\s*(["\'])(.*?)\1/i', $tag, $hm)) { continue; }
+        if (!preg_match('/\bhref\s*=\s*(["\']?)(.*?)\1(?:\s|>|$)/i', $tag, $hm)) { continue; }
         $href = html_entity_decode(trim($hm[2]), ENT_QUOTES, 'UTF-8');
         if ($href === '') { continue; }
-        if (strpos($href, '//') === 0) { return $u['scheme'] . ':' . $href; }
-        if (preg_match('/^https?:\/\//i', $href)) { return $href; }
-        if ($href[0] === '/') { return $u['auth'] . $href; }
-        return rtrim($root, '/') . '/' . ltrim($href, './');
+        // 跳过 data: / javascript: 等伪协议（部分站点用空的 data:;base64 占位）
+        if (preg_match('/^(?:data|javascript|mailto|about):/i', $href)) { continue; }
+        if (strpos($href, '//') === 0) { $abs = $u['scheme'] . ':' . $href; }
+        elseif (preg_match('/^https?:\/\//i', $href)) { $abs = $href; }
+        elseif ($href[0] === '/') { $abs = $u['auth'] . $href; }
+        else { $abs = rtrim($root, '/') . '/' . ltrim($href, './'); }
+        if (!in_array($abs, $out, true)) { $out[] = $abs; }
     }
-    return '';
+    return $out;
 }
 
 /** 根据文件头判断图标类型，避免保存 HTML 错误页 */
@@ -148,7 +152,7 @@ function anbona_favicon_ext($body, $type)
     return '';
 }
 
-/** 缓存目录里是否已有该域名的图标或失败标记 */
+/** 缓存目录里是否已有该域名的图标或失败标记；失败标记 24 小时后失效以便重试 */
 function anbona_favicon_cached($key)
 {
     $dir = anbona_favicon_dir();
@@ -156,7 +160,13 @@ function anbona_favicon_cached($key)
     foreach ($exts as $e) {
         if (file_exists($dir . $key . $e)) { return anbona_favicon_cache_url() . $key . $e; }
     }
-    return file_exists($dir . $key . '.missing') ? '' : null;
+    $mk = $dir . $key . '.missing';
+    if (file_exists($mk)) {
+        // 内容为写入时间；超过 24 小时则视为过期，允许重新抓取
+        if (time() - (int) @file_get_contents($mk) < 86400 && @filemtime($mk) > time() - 86400) { return ''; }
+        @unlink($mk);
+    }
+    return null;
 }
 
 /** 抓取并缓存；返回可直接在前台使用的本地 URL，失败返回空串 */
@@ -175,33 +185,49 @@ function anbona_favicon_fetch($url)
 
     $root = $u['auth'] . '/';
     $home = anbona_favicon_http($root);
-    $cands = array();
-    $link = anbona_favicon_from_html($home[0], $root, $u);
-    if ($link !== '') { $cands[] = $link; }
+    $cands = anbona_favicon_from_html($home[0], $root, $u);
     $cands[] = $root . 'favicon.ico';
 
     foreach ($cands as $cu) {
         $r = anbona_favicon_http($cu);
-        if ($r[1] < 200 || $r[1] >= 300 || $r[0] === '') { continue; }
-        $ext = anbona_favicon_ext($r[0], $r[2]);
+        // 注意：anbona_favicon_http 返回 (body, content-type, http-code)，这里必须用 $r[2] 判断状态码
+        if ($r[2] < 200 || $r[2] >= 300 || $r[0] === '') { continue; }
+        $ext = anbona_favicon_ext($r[0], $r[1]);
         if ($ext === '') { continue; }
         @file_put_contents($dir . $key . $ext, $r[0], LOCK_EX);
         @chmod($dir . $key . $ext, 0644);
         return anbona_favicon_cache_url() . $key . $ext;
     }
-    @file_put_contents($dir . $key . '.missing', date('Y-m-d H:i:s'), LOCK_EX);
+    @file_put_contents($dir . $key . '.missing', (string) time(), LOCK_EX);
     return '';
 }
 
-/** 前台解析：手动图标字段优先，否则返回本地缓存图标（没缓存则空，模板用首字色块） */
+/**
+ * 目标站点 favicon 的外站兜底地址（缓存未命中时使用）。
+ * 默认取目标站根部的 /favicon.ico；仅允许 http(s)，避免伪协议。
+ */
+function anbona_favicon_remote_url($url)
+{
+    $u = anbona_favicon_parse($url);
+    if (!$u) { return ''; }
+    return $u['auth'] . '/favicon.ico';
+}
+
+/**
+ * 前台解析：手动图标优先 → 本地缓存 favicon → 目标站 favicon 外站兜底。
+ * 兜底开关由后台 favicon_remote 控制，默认开启；关闭时返回空串由模板显示首字色块。
+ */
 function anbona_favicon_for_post($post)
 {
     if (!anbona_favicon_on()) { return ''; }
-    $manual = anbona_meta($post, 'field_icon', 'anbona_icon');
+    $manual = anbona_meta_compat($post, 'field_icon', 'anbona_icon');
     if (strlen($manual) > 4) { return ''; }
-    $url = anbona_meta($post, 'field_url', 'anbona_url');
+    $url = anbona_meta_compat($post, 'field_url', 'anbona_url');
     if ($url === '') { return ''; }
-    return anbona_favicon_fetch($url);
+    $cached = anbona_favicon_fetch($url);
+    if ($cached !== '') { return $cached; }
+    if (!anbona_on('favicon_remote', 1)) { return ''; }
+    return anbona_favicon_remote_url($url);
 }
 
 /** 文章保存钩子：后台新增/编辑文章时顺手抓一次 */
@@ -219,7 +245,7 @@ function anbona_favicon_scan($limit = 200)
     $list = GetList($limit, null, null, null, null, null, array('has_subcate' => true));
     if (is_array($list)) {
         foreach ($list as $post) {
-            $url = anbona_meta($post, 'field_url', 'anbona_url');
+            $url = anbona_meta_compat($post, 'field_url', 'anbona_url');
             if ($url === '') { continue; }
             $r = anbona_favicon_fetch($url);
             if ($r === '') { $fail++; } else { $ok++; }
