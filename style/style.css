@@ -134,8 +134,8 @@ body.anbona-light .anbona-topnav.open{background:rgba(255,255,255,.98);}
 .anbona-card-top{display:flex;align-items:center;gap:8px;min-width:0;}
 .anbona-favicon{width:22px;height:22px;flex:none;border-radius:5px;object-fit:cover;}
 .anbona-favicon-text{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;}
-.anbona-card h3{font-size:calc(var(--anbona-fs) + 1px);font-weight:600;color:var(--anbona-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.anbona-card p{margin-top:9px;font-size:calc(var(--anbona-fs) - 1px);line-height:1.65;color:var(--anbona-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.anbona-card h3{font-size:calc(var(--anbona-fs) + 1px);font-weight:500;color:#6b7386;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.anbona-card p{margin-top:9px;font-size:calc(var(--anbona-fs) - 1px);line-height:1.65;color:#888;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .anbona-card-badge{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:var(--anbona-accent-soft);color:var(--anbona-accent);font-size:10px;font-weight:600;vertical-align:2px;}
 .anbona-empty{padding:36px 20px;background:#fff;border-radius:var(--anbona-radius);text-align:center;color:var(--anbona-ink-3);font-size:calc(var(--anbona-fs) - 1px);box-shadow:var(--anbona-shadow);}
 
@@ -342,6 +342,8 @@ html.anbona-night .anbona-search input::placeholder{color:#7C879B;}
 
 /* 卡片 / 侧栏 / 分区 / 面板 */
 html.anbona-night .anbona-card{border:1px solid var(--anbona-line);}
+html.anbona-night .anbona-card h3{color:#C9D2E3;}
+html.anbona-night .anbona-card p{color:#8E99AC;}
 html.anbona-night .anbona-card:hover{border-color:rgba(82,139,250,.45);}
 html.anbona-night .anbona-card:hover .anbona-card-mask{background:rgba(255,255,255,.03);}
 html.anbona-night .anbona-sidebar,html.anbona-night .anbona-panel,html.anbona-night .anbona-detail,html.anbona-night .anbona-detail-bar,html.anbona-night .anbona-empty{background:var(--anbona-card);}

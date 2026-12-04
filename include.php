@@ -423,11 +423,28 @@ function anbona_url($a)
     return $u;
 }
 
-/** 站点图标：手动字段优先；留空时用本地缓存的 favicon，再没有才由模板显示首字色块 */
+/**
+ * 图标地址规范化：老站数据常把图片存成 http://localhost/... ，
+ * 直接在访客浏览器输出会指向访客自己的机器导致裂图，这里换成本站 host。
+ */
+function anbona_icon_url($src)
+{
+    $src = trim((string) $src);
+    if ($src === '') { return ''; }
+    global $zbp;
+    $host = isset($zbp->host) ? rtrim((string) $zbp->host, '/') : '';
+    if ($host !== '') {
+        $src = preg_replace('#^https?://localhost(?=/|:)#i', $host, $src);
+        $src = preg_replace('#^https?://127\.0\.0\.1(?=/|:)#i', $host, $src);
+    }
+    return $src;
+}
+
+/** 站点图标：手动字段（含兼容字段）优先 → 本地缓存 favicon → 外站兜底；再没有由模板显示首字色块 */
 function anbona_icon($a)
 {
     $i = anbona_meta_compat($a, 'field_icon', 'anbona_icon');
-    if (strlen($i) > 4) { return $i; }
+    if (strlen($i) > 4) { return anbona_icon_url($i); }
     return anbona_favicon_for_post($a);
 }
 

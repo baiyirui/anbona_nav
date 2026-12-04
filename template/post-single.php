@@ -21,7 +21,8 @@ $anbona_open_txt = (anbona_target() === '_self') ? '当前窗口打开' : '新�
     <section class="anbona-site-card">
         <div class="anbona-site-visual">
             {if $anbona_ico}
-            <img src="{$anbona_ico}" alt="{$article.Title}">
+            <img src="{$anbona_ico}" alt="{$article.Title}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+            <span style="background:{$anbona_bg};display:none">{$anbona_ch}</span>
             {else}
             <span style="background:{$anbona_bg}">{$anbona_ch}</span>
             {/if}
