@@ -1,0 +1,369 @@
+@charset "utf-8";
+/*
+ * 安博纳导航Nav主题 v1.5.0
+ * 字体：纯系统字体栈（system-ui / PingFang SC / Noto Sans SC 等），不内嵌、不外链字体文件，免授权可商用。
+ * 配色：主色、强调色、渐变色由 include.php 输出的 CSS 变量覆盖，可在后台主题配置中切换。
+ */
+:root{
+  --anbona-primary:#528BFA;
+  --anbona-primary-deep:#4A7FF0;
+  --anbona-hero-a:#E9F1FF;
+  --anbona-hero-b:#F0F5FF;
+  --anbona-hero-c:#FFFFFF;
+  --anbona-art-mint:#3FE0B0;
+  --anbona-art-cyan:#54D8E8;
+  --anbona-art-violet:#8B7BF5;
+  --anbona-accent:#12B8A6;
+  --anbona-accent-soft:#E1F7F3;
+  --anbona-bg:#EFF4F8;
+  --anbona-card:#FFFFFF;
+  --anbona-ink:#2F333A;
+  --anbona-ink-2:#6B7386;
+  --anbona-ink-3:#9AA3B2;
+  --anbona-line:#E6ECF5;
+  --anbona-radius:10px;
+  --anbona-shadow:0 2px 10px rgba(40,70,120,.05);
+  --anbona-shadow-hover:0 10px 24px rgba(40,70,120,.12);
+  --anbona-fs:14px;
+}
+*,*:before,*:after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;padding-top:68px;background:var(--anbona-bg);color:var(--anbona-ink);font:var(--anbona-fs)/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+img{border:0;vertical-align:middle;}
+button,input,select{font:inherit;outline:none;}
+ul,ol,dl,dd,h1,h2,h3,h4,p{margin:0;padding:0;list-style:none;}
+.container{width:100%;max-width:none;margin:0;padding:0 28px;}
+
+/* ---------- 顶栏（固定 + 纯亮蓝） ---------- */
+.anbona-header{height:68px;position:fixed;left:0;right:0;top:0;z-index:60;background:#2B6CE4;background:-webkit-linear-gradient(to right,#2C6DE6,#2462D9);background:linear-gradient(to right,#2C6DE6,#2462D9);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 2px 12px rgba(20,60,150,.22);}
+.anbona-header-inner{height:68px;display:flex;align-items:center;gap:26px;}
+.anbona-brand{display:flex;align-items:center;gap:9px;flex:none;color:#fff;}
+.anbona-logo{display:block;width:auto;height:40px;max-width:210px;object-fit:contain;object-position:left center;}
+.anbona-logo:not(.anbona-logo-night){background:rgba(255,255,255,.94);border-radius:8px;padding:3px 8px;box-shadow:0 1px 6px rgba(10,45,110,.18);}
+.anbona-brand-mark{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--anbona-primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;letter-spacing:-1px;}
+.anbona-brand-txt strong{display:block;font-size:calc(var(--anbona-fs) + 5px);line-height:1.1;font-weight:700;letter-spacing:.5px;}
+.anbona-brand-txt small{display:block;font-size:9px;letter-spacing:1.4px;opacity:.72;text-transform:uppercase;}
+.anbona-topnav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;}
+.anbona-topnav a{display:block;padding:8px 14px;border-radius:6px;color:rgba(255,255,255,.90);font-size:calc(var(--anbona-fs) + 1px);white-space:nowrap;transition:background .18s,color .18s;}
+.anbona-topnav a:hover,.anbona-topnav a.on{background:rgba(255,255,255,.20);color:#fff;}
+.anbona-header-right{display:flex;align-items:center;gap:10px;flex:none;}
+.anbona-header-btn{display:inline-block;padding:8px 15px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;font-size:calc(var(--anbona-fs) - 1px);font-weight:600;transition:background .18s;}
+.anbona-header-btn:hover{background:rgba(255,255,255,.30);}
+.anbona-header-btn.anbona-btn-main{background:#fff;color:#2B6CE4;}
+.anbona-header-btn.anbona-btn-main:hover{background:#F0F7FF;}
+.anbona-menu-btn{display:none;width:36px;height:36px;border:0;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer;}
+
+/* 浅色半透明顶栏（后台可切换） */
+body.anbona-light .anbona-header{background:linear-gradient(100deg,rgba(255,255,255,.95) 0%,rgba(240,246,255,.88) 52%,rgba(228,238,255,.90) 100%);border-bottom-color:rgba(70,110,190,.14);box-shadow:0 2px 14px rgba(30,70,150,.08);}
+body.anbona-light .anbona-brand,body.anbona-light .anbona-menu-btn{color:var(--anbona-ink);}
+body.anbona-light .anbona-logo{filter:none;}
+body.anbona-light .anbona-topnav a{color:var(--anbona-ink-2);}
+body.anbona-light .anbona-topnav a:hover,body.anbona-light .anbona-topnav a.on{background:rgba(82,139,250,.14);color:var(--anbona-primary-deep);}
+body.anbona-light .anbona-header-btn{background:rgba(82,139,250,.12);color:var(--anbona-primary-deep);}
+body.anbona-light .anbona-header-btn:hover{background:rgba(82,139,250,.22);}
+body.anbona-light .anbona-header-btn.anbona-btn-main{background:var(--anbona-primary);color:#fff;}
+body.anbona-light .anbona-menu-btn{background:rgba(82,139,250,.12);}
+body.anbona-light .anbona-topnav.open{background:rgba(255,255,255,.98);}
+
+/* ---------- 布局 ---------- */
+.anbona-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding-top:20px;align-items:start;}
+.anbona-main{min-width:0;}
+
+/* ---------- 左侧分类栏：固定跟随、无可见滚动条 ---------- */
+.anbona-sidebar{position:sticky;top:88px;max-height:calc(100vh - 108px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;background:var(--anbona-card);border-radius:var(--anbona-radius);padding:12px 10px;box-shadow:var(--anbona-shadow);align-self:start;}
+.anbona-sidebar::-webkit-scrollbar{width:0;height:0;display:none;}
+.anbona-side-title{height:40px;margin-bottom:10px;padding:0 10px;border:1px solid var(--anbona-line);border-radius:7px;display:flex;align-items:center;gap:8px;font-size:calc(var(--anbona-fs) + 1px);font-weight:600;color:var(--anbona-ink-2);}
+.anbona-side-title .dot{width:7px;height:7px;border-radius:50%;background:var(--anbona-primary);}
+.anbona-side-title .arrow{margin-left:auto;color:var(--anbona-ink-3);font-size:11px;}
+.anbona-side-item{height:40px;padding:0 10px;border-radius:7px;display:flex;align-items:center;gap:9px;font-size:calc(var(--anbona-fs) + 1px);color:var(--anbona-ink-2);transition:background .16s,color .16s;}
+.anbona-side-item:hover{background:#F3F7FF;color:var(--anbona-primary-deep);}
+.anbona-side-item.on{background:var(--anbona-primary);color:#fff;font-weight:600;box-shadow:0 3px 8px rgba(82,139,250,.30);}
+.anbona-side-bullet{width:6px;height:6px;border-radius:2px;background:#CBD5E6;flex:none;}
+.anbona-side-item.on .anbona-side-bullet{background:rgba(255,255,255,.85);}
+.anbona-side-hot .anbona-side-bullet{background:rgba(82,139,250,.55);}
+
+/* ---------- 横幅搜索（极浅蓝白 + 浅蓝几何装饰） ---------- */
+.anbona-hero{position:relative;min-height:278px;border-radius:12px;background-color:#EDF4FF;background-image:-webkit-linear-gradient(to right,var(--anbona-hero-a) 0%,var(--anbona-hero-b) 46%,var(--anbona-hero-c) 100%);background-image:linear-gradient(to right,var(--anbona-hero-a) 0%,var(--anbona-hero-b) 46%,var(--anbona-hero-c) 100%);border:1px solid rgba(210,226,252,.80);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 24px 38px;text-align:center;}
+.anbona-hero:before,.anbona-hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;}
+.anbona-hero:before{width:300px;height:300px;right:-70px;top:-150px;border:1px solid rgba(82,139,250,.16);box-shadow:0 0 0 44px rgba(82,139,250,.045),0 0 0 96px rgba(82,139,250,.03);}
+.anbona-hero:after{width:210px;height:210px;left:-80px;bottom:-130px;border:1px dashed rgba(82,139,250,.24);transform:rotate(-16deg);}
+.anbona-hero > h1,.anbona-hero > .anbona-hero-sub,.anbona-hero > .anbona-search-tabs,.anbona-hero > .anbona-search,.anbona-hero > .anbona-hotwords{position:relative;z-index:2;}
+.anbona-hero-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.anbona-art-wave{position:absolute;left:0;bottom:0;width:100%;height:100%;}
+.anbona-art-blob{position:absolute;}
+.anbona-art-blob-mint{width:320px;height:320px;left:-120px;top:-60px;background:linear-gradient(135deg,rgba(63,224,176,.70),rgba(84,216,232,.16));border-radius:46% 54% 62% 38%/52% 40% 60% 48%;transform:rotate(-18deg);}
+.anbona-art-blob-cyan{width:280px;height:280px;right:-80px;top:-150px;border-radius:50%;background:linear-gradient(140deg,rgba(84,216,232,.52),rgba(139,123,245,.16));}
+.anbona-art-glow{position:absolute;width:560px;height:340px;left:20%;top:-160px;background:radial-gradient(ellipse,rgba(255,255,255,.20),transparent 70%);}
+.anbona-art-player{position:absolute;right:6%;top:24%;width:172px;height:112px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.94),rgba(224,231,255,.82));box-shadow:0 18px 36px rgba(30,50,130,.24);transform:rotate(-8deg);display:flex;align-items:center;justify-content:center;gap:18px;}
+.anbona-art-play{position:relative;width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,var(--anbona-art-violet),#AE94FF);box-shadow:0 6px 14px rgba(110,90,230,.35);}
+.anbona-art-play:after{content:"";position:absolute;left:16px;top:13px;border-left:10px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;}
+.anbona-art-bar{position:absolute;left:22px;right:22px;bottom:16px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--anbona-art-mint) 55%,rgba(139,123,245,.35) 55%);}
+.anbona-art-chip{position:absolute;border-radius:10px;box-shadow:0 10px 22px rgba(30,50,130,.20);}
+.anbona-art-chip-orange{width:46px;height:60px;right:20%;bottom:12%;background:linear-gradient(150deg,#5BE7C4,#12B8A6);transform:rotate(16deg);}
+.anbona-art-chip-mint{width:80px;height:26px;right:24%;top:18%;border-radius:20px;background:linear-gradient(90deg,var(--anbona-art-mint),var(--anbona-art-cyan));transform:rotate(-10deg);}
+.anbona-art-cube{position:absolute;left:13%;bottom:14%;width:66px;height:44px;border-radius:8px;background:linear-gradient(140deg,rgba(63,224,176,.88),rgba(84,216,232,.42));transform:skew(-18deg) rotate(-12deg);box-shadow:0 10px 20px rgba(20,80,120,.18);}
+.anbona-art-ai{position:absolute;left:37%;bottom:6%;font-size:34px;font-weight:800;color:rgba(255,255,255,.26);letter-spacing:2px;}
+.anbona-hero h1{position:relative;color:#1F2D44;font-size:calc(var(--anbona-fs) + 20px);font-weight:700;letter-spacing:1px;line-height:1.35;}
+.anbona-hero .anbona-hero-sub{position:relative;margin-top:8px;color:#5A6B87;font-size:var(--anbona-fs);}
+.anbona-search-tabs{position:relative;display:flex;gap:4px;justify-content:center;margin:24px 0 10px;flex-wrap:wrap;}
+.anbona-search-tab{padding:4px 14px;border-radius:6px;color:#5A6B87;font-size:var(--anbona-fs);cursor:pointer;user-select:none;transition:background .16s,color .16s;}
+.anbona-search-tab:hover{background:rgba(82,139,250,.12);}
+.anbona-search-tab.on{background:#fff;color:#2E6FE8;font-weight:600;box-shadow:0 1px 6px rgba(40,80,160,.12);}
+.anbona-search{position:relative;display:flex;width:min(620px,100%);height:48px;border-radius:8px;background:#fff;border:1px solid rgba(210,226,252,.90);box-shadow:0 4px 16px rgba(40,80,160,.12);overflow:hidden;}
+.anbona-search input{flex:1;min-width:0;border:0;padding:0 16px;font-size:calc(var(--anbona-fs) + 1px);color:var(--anbona-ink);background:transparent;}
+.anbona-search input::placeholder{color:#A9B2C2;}
+.anbona-search button{width:104px;flex:none;border:0;background:var(--anbona-primary);color:#fff;font-size:calc(var(--anbona-fs) + 1px);font-weight:600;cursor:pointer;transition:filter .18s;}
+.anbona-search button:hover{filter:brightness(.94);}
+.anbona-hotwords{position:relative;margin-top:14px;color:#5A6B87;font-size:calc(var(--anbona-fs) - 1px);}
+.anbona-hotwords a{margin:0 7px;color:#2E6FE8;border-bottom:1px solid rgba(46,111,232,.35);}
+.anbona-hotwords a:hover{border-bottom-color:#2E6FE8;}
+
+/* ---------- 内容分区 ---------- */
+.anbona-section{margin-top:26px;scroll-margin-top:92px;}
+.anbona-section:first-child{margin-top:24px;}
+.anbona-section-first{margin-top:0;}
+.anbona-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:0 2px;}
+.anbona-section-head h2{font-size:calc(var(--anbona-fs) + 5px);font-weight:700;color:var(--anbona-ink);position:relative;padding-left:11px;}
+.anbona-section-head h2:before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--anbona-primary);}
+.anbona-section-head .more{font-size:calc(var(--anbona-fs) - 1px);color:var(--anbona-ink-3);}
+.anbona-section-head .more:hover{color:var(--anbona-primary-deep);}
+.anbona-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.anbona-card{display:block;min-height:112px;padding:14px;background:var(--anbona-card);border-radius:var(--anbona-radius);box-shadow:var(--anbona-shadow);border:1px solid rgba(230,236,245,.7);transition:transform .18s,box-shadow .18s,border-color .18s;overflow:hidden;}
+.anbona-card:hover{transform:translateY(-3px);box-shadow:var(--anbona-shadow-hover);border-color:rgba(82,139,250,.35);}
+.anbona-card-top{display:flex;align-items:center;gap:8px;min-width:0;}
+.anbona-favicon{width:22px;height:22px;flex:none;border-radius:5px;object-fit:cover;}
+.anbona-favicon-text{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;}
+.anbona-card h3{font-size:calc(var(--anbona-fs) + 1px);font-weight:600;color:var(--anbona-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.anbona-card p{margin-top:9px;font-size:calc(var(--anbona-fs) - 1px);line-height:1.65;color:var(--anbona-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.anbona-card-badge{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:var(--anbona-accent-soft);color:var(--anbona-accent);font-size:10px;font-weight:600;vertical-align:2px;}
+.anbona-empty{padding:36px 20px;background:#fff;border-radius:var(--anbona-radius);text-align:center;color:var(--anbona-ink-3);font-size:calc(var(--anbona-fs) - 1px);box-shadow:var(--anbona-shadow);}
+
+/* ---------- 面包屑 / 分页 ---------- */
+.anbona-crumb{display:flex;align-items:center;gap:8px;padding:2px 0 16px;font-size:calc(var(--anbona-fs) - 1px);color:var(--anbona-ink-3);}
+.anbona-crumb a:hover{color:var(--anbona-primary-deep);}
+.anbona-pagebar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px 0 6px;}
+.anbona-pagebar a,.anbona-pagebar span{display:inline-block;min-width:34px;height:34px;line-height:34px;padding:0 10px;border-radius:7px;background:#fff;color:var(--anbona-ink-2);font-size:calc(var(--anbona-fs) - 1px);text-align:center;box-shadow:var(--anbona-shadow);}
+.anbona-pagebar a:hover{background:var(--anbona-primary);color:#fff;}
+.anbona-pagebar .current{background:var(--anbona-primary);color:#fff;}
+
+/* ---------- 详情页 ---------- */
+.anbona-panel{background:#fff;border-radius:var(--anbona-radius);box-shadow:var(--anbona-shadow);padding:28px;}
+.anbona-panel-title{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--anbona-line);}
+.anbona-panel-title .anbona-favicon{width:48px;height:48px;border-radius:10px;}
+.anbona-panel-title .anbona-favicon-text{font-size:22px;}
+.anbona-panel-title h1{font-size:22px;font-weight:700;}
+.anbona-panel-title .anbona-panel-sub{margin-top:4px;font-size:12px;color:var(--anbona-ink-3);}
+.anbona-panel-actions{margin-left:auto;flex:none;}
+.anbona-btn{display:inline-block;padding:10px 20px;border-radius:7px;background:var(--anbona-accent);color:#fff;font-size:var(--anbona-fs);font-weight:600;transition:filter .18s;}
+.anbona-btn:hover{filter:brightness(.94);}
+.anbona-btn-ghost{background:#F1F5FF;color:var(--anbona-primary-deep);}
+.anbona-btn-ghost:hover{background:#E3ECFF;filter:none;}
+.anbona-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 24px;padding:20px 0;font-size:calc(var(--anbona-fs) - 1px);color:var(--anbona-ink-2);}
+.anbona-meta span{color:var(--anbona-ink-3);display:inline-block;min-width:76px;}
+.anbona-content{padding-top:18px;border-top:1px solid var(--anbona-line);font-size:var(--anbona-fs);line-height:1.9;color:var(--anbona-ink-2);overflow:hidden;}
+.anbona-content img{max-width:100%;height:auto;}
+.anbona-content ul,.anbona-content ol{margin:12px 0 16px 1.6em;padding-left:1.2em;}
+.anbona-content ul{list-style:disc;}
+.anbona-content ol{list-style:decimal;}
+.anbona-content li{display:list-item;margin:6px 0;}
+.anbona-content blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--anbona-primary);background:var(--anbona-brand-lighter,#F0FAF9);color:var(--anbona-ink-2);}
+.anbona-related{margin-top:26px;}
+
+/* ---------- 页脚 / 回到顶部 ---------- */
+.anbona-footer{margin-top:44px;padding:26px 0 30px;text-align:center;font-size:calc(var(--anbona-fs) - 1px);color:var(--anbona-ink-3);border-top:1px solid var(--anbona-line);}
+.anbona-footer a:hover{color:var(--anbona-primary-deep);}
+.anbona-footer .anbona-sep{margin:0 8px;color:var(--anbona-line);}
+.anbona-backtop{position:fixed;right:24px;bottom:24px;width:40px;height:40px;border:0;border-radius:9px;background:var(--anbona-primary);color:#fff;font-size:20px;line-height:40px;text-align:center;cursor:pointer;box-shadow:0 6px 16px rgba(82,139,250,.35);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s;}
+.anbona-backtop.show{opacity:1;visibility:visible;}
+.anbona-backtop:hover{transform:translateY(-2px);}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .anbona-topnav a{padding:8px 10px;}
+}
+@media (max-width:960px){
+  .anbona-layout{grid-template-columns:1fr;}
+  .anbona-sidebar{position:static;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;gap:6px;padding:10px;}
+  .anbona-side-title{width:100%;margin-bottom:2px;}
+  .anbona-side-item{height:34px;padding:0 10px;background:#F5F8FE;}
+  .anbona-art-player,.anbona-art-chip-orange,.anbona-art-ai{display:none;}
+  .anbona-topnav{display:none;}
+  .anbona-topnav.open{display:flex;position:absolute;left:0;right:0;top:68px;flex-wrap:wrap;gap:2px;padding:10px 20px;background:rgba(30,80,180,.98);box-shadow:0 8px 18px rgba(20,50,130,.26);}
+  .anbona-topnav.open a{color:#fff;}
+  .anbona-topnav.open a:hover,.anbona-topnav.open a.on{background:rgba(255,255,255,.18);color:#fff;}
+  body.anbona-light .anbona-topnav.open a{color:#fff;}
+  body.anbona-light .anbona-topnav.open a:hover,body.anbona-light .anbona-topnav.open a.on{background:rgba(255,255,255,.2);color:#fff;}
+  .anbona-menu-btn{display:block;}
+  .anbona-hero h1{font-size:calc(var(--anbona-fs) + 12px);}
+}
+@media (max-width:640px){
+  .container{padding:0 14px;}
+  .anbona-header-inner{gap:12px;}
+  .anbona-logo{height:32px;max-width:150px;}
+  .anbona-layout{padding-top:14px;gap:14px;}
+  .anbona-hero{min-height:230px;padding:24px 14px 28px;}
+  .anbona-hero-art{opacity:.55;}
+  .anbona-hero h1{font-size:calc(var(--anbona-fs) + 7px);}
+  .anbona-search{height:44px;}
+  .anbona-search button{width:82px;}
+  .anbona-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .anbona-card{min-height:104px;padding:12px;}
+  .anbona-panel{padding:18px;}
+  .anbona-panel-title{flex-wrap:wrap;}
+  .anbona-panel-actions{margin-left:0;width:100%;}
+  .anbona-brand-txt strong{font-size:calc(var(--anbona-fs) + 2px);}
+  .anbona-header-right .anbona-header-btn:not(.anbona-btn-main){display:none;}
+}
+
+
+/* ---------- 功能备注：浅蓝白横幅装饰（隐藏旧彩色插画，启用浅蓝窗口卡片） ---------- */
+.anbona-hero-art .anbona-art-blob,.anbona-hero-art .anbona-art-glow,.anbona-hero-art .anbona-art-cube,
+.anbona-hero-art .anbona-art-chip,.anbona-hero-art .anbona-art-ai{display:none;}
+.anbona-hero-art .anbona-art-wave{opacity:.85;}
+.anbona-hero-art .anbona-art-player{display:block;position:absolute;right:5%;top:15%;width:168px;height:106px;border-radius:12px;
+  background:rgba(255,255,255,.92);border:1px solid rgba(82,139,250,.18);box-shadow:0 12px 30px rgba(40,80,160,.14);transform:rotate(-7deg);}
+.anbona-hero-art .anbona-art-player:before{content:"";position:absolute;right:14px;top:32px;width:66px;height:6px;border-radius:3px;
+  background:#E3ECFB;box-shadow:0 13px 0 #E8F0FD,0 26px 0 #EDF3FD;}
+.anbona-hero-art .anbona-art-play{position:absolute;top:13px;width:8px;height:8px;border-radius:50%;background:#C7D8F8;box-shadow:none;}
+.anbona-hero-art .anbona-art-play:after{display:none;}
+.anbona-hero-art .anbona-art-play:nth-child(1){left:14px;}
+.anbona-hero-art .anbona-art-play:nth-child(2){left:27px;background:#DCE8FA;}
+.anbona-hero-art .anbona-art-bar{position:absolute;left:16px;bottom:14px;width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(140deg,#5B93FF,#2E6FE8);box-shadow:0 6px 14px rgba(46,111,232,.28);}
+html.anbona-night .anbona-hero-art .anbona-art-player{display:none;}
+.anbona-hero > h1,.anbona-hero > .anbona-hero-sub,.anbona-hero > .anbona-search-tabs,
+.anbona-hero > .anbona-search,.anbona-hero > .anbona-hotwords{text-shadow:none;}
+
+/* ---------- 功能备注：卡片拆分点击（标题直达网址 / 其他区域进详情页） ---------- */
+.anbona-card{position:relative;cursor:pointer;}
+.anbona-card-mask{position:absolute;inset:0;z-index:1;border-radius:inherit;}
+.anbona-card-top,.anbona-card > p{position:relative;z-index:2;pointer-events:none;}
+.anbona-card-title{position:relative;z-index:3;pointer-events:auto;color:inherit;transition:color .16s;}
+.anbona-card-title:hover{color:var(--anbona-primary-deep);text-decoration:underline;text-underline-offset:3px;}
+.anbona-card-badge{pointer-events:none;}
+.anbona-card:hover .anbona-card-mask{background:rgba(82,139,250,.03);}
+
+/* ---------- 功能备注：网址详情页 ---------- */
+.anbona-detail-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:#fff;border-radius:var(--anbona-radius) var(--anbona-radius) 0 0;padding:16px 22px;border-bottom:1px solid var(--anbona-line);}
+.anbona-detail-bar h1{font-size:calc(var(--anbona-fs) + 6px);font-weight:700;color:var(--anbona-ink);}
+.anbona-detail-meta{display:flex;align-items:center;gap:16px;font-size:calc(var(--anbona-fs) - 2px);color:var(--anbona-ink-3);}
+.anbona-detail-meta a:hover{color:var(--anbona-primary-deep);}
+.anbona-detail{background:#fff;border-radius:var(--anbona-radius);box-shadow:var(--anbona-shadow);overflow:hidden;}
+.anbona-site-card{display:flex;gap:24px;padding:24px 22px;align-items:center;flex-wrap:wrap;}
+.anbona-site-visual{width:132px;height:132px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,rgba(27,42,85,.06),rgba(18,184,166,.14));box-shadow:inset 0 0 0 1px rgba(27,42,85,.05);}
+.anbona-site-visual img{width:84px;height:84px;object-fit:contain;border-radius:16px;}
+.anbona-site-visual span{width:84px;height:84px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:38px;font-weight:800;}
+.anbona-site-info{flex:1;min-width:260px;}
+.anbona-site-info dl>div{display:flex;align-items:baseline;gap:12px;padding:5px 0;font-size:var(--anbona-fs);}
+.anbona-site-info dt{flex:none;width:76px;color:var(--anbona-ink-3);font-size:calc(var(--anbona-fs) - 1px);}
+.anbona-site-info dd{margin:0;color:var(--anbona-ink-2);word-break:break-all;}
+.anbona-site-info dd a{color:var(--anbona-primary-deep);}
+.anbona-site-info dd a:hover{text-decoration:underline;}
+.anbona-site-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.anbona-detail-block{padding:20px 22px 24px;border-top:1px solid var(--anbona-line);}
+.anbona-block-title{font-size:calc(var(--anbona-fs) + 3px);font-weight:700;color:var(--anbona-ink);
+  position:relative;padding-left:12px;margin-bottom:14px;}
+.anbona-block-title:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--anbona-accent);}
+.anbona-detail-text{font-size:var(--anbona-fs);line-height:1.9;color:var(--anbona-ink-2);}
+.anbona-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;}
+.anbona-info-grid>div{background:#F7FAFD;border-radius:8px;padding:10px 14px;font-size:calc(var(--anbona-fs) - 1px);}
+.anbona-info-grid span{display:block;color:var(--anbona-ink-3);margin-bottom:3px;}
+.anbona-info-grid strong{font-weight:600;color:var(--anbona-ink);word-break:break-all;}
+.anbona-related-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+.anbona-related .anbona-card{min-height:96px;padding:12px 30px 12px 12px;}
+.anbona-related .anbona-card:after{content:"\203A";position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--anbona-ink-3);font-size:18px;pointer-events:none;}
+.anbona-related .anbona-card p{-webkit-line-clamp:2;}
+@media (max-width:640px){
+  .anbona-site-card{gap:16px;padding:18px;}
+  .anbona-site-visual{width:88px;height:88px;}
+  .anbona-site-visual img,.anbona-site-visual span{width:58px;height:58px;font-size:26px;}
+  .anbona-detail-bar,.anbona-detail-block{padding-left:16px;padding-right:16px;}
+  .anbona-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* ---------- 分类图标：内置 SVG / 通用图标库 class / 图片 / Emoji ---------- */
+.anbona-side-icon{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:1;color:inherit;vertical-align:-3px;}
+.anbona-side-icon .anbona-ico-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.anbona-side-icon.anbona-ico-img{width:18px;height:18px;object-fit:contain;border-radius:4px;}
+.anbona-side-icon.anbona-ico-font{font-size:17px;font-style:normal;}
+.anbona-side-icon.anbona-ico-text{font-size:15px;}
+.anbona-sec-icon{width:20px;height:20px;margin-right:7px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px;color:var(--anbona-primary-deep);}
+.anbona-sec-icon .anbona-ico-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.anbona-sec-icon.anbona-ico-img{width:20px;height:20px;object-fit:contain;border-radius:4px;}
+.anbona-sec-icon.anbona-ico-font{font-size:19px;font-style:normal;}
+.anbona-section-head h2.has-icon{padding-left:0;}
+.anbona-section-head h2.has-icon:before{display:none;}
+
+
+/* ---------- 功能备注：暗夜模式（后台「基础设置 > 暗夜模式选项」） ---------- */
+html.anbona-night{
+  --anbona-bg:#141821;
+  --anbona-card:#1D2330;
+  --anbona-ink:#E8EDF5;
+  --anbona-ink-2:#A8B3C5;
+  --anbona-ink-3:#78849A;
+  --anbona-line:#2B3444;
+  --anbona-accent-soft:rgba(18,184,166,.18);
+  --anbona-shadow:0 2px 10px rgba(0,0,0,.28);
+  --anbona-shadow-hover:0 10px 24px rgba(0,0,0,.44);
+  color-scheme:dark;
+}
+html.anbona-night body{background:var(--anbona-bg);color:var(--anbona-ink);}
+
+/* 顶栏（渐变压暗，文字转浅） */
+html.anbona-night .anbona-header{background:linear-gradient(100deg,#16324A,#243C66);border-bottom-color:rgba(255,255,255,.10);box-shadow:0 2px 14px rgba(0,0,0,.42);}
+html.anbona-night .anbona-brand,html.anbona-night .anbona-topnav a,html.anbona-night .anbona-header-btn,html.anbona-night .anbona-menu-btn{color:#E8EDF5;}
+html.anbona-night .anbona-topnav a:hover,html.anbona-night .anbona-topnav a.on{background:rgba(255,255,255,.14);color:#fff;}
+html.anbona-night .anbona-header-btn{background:rgba(255,255,255,.14);}
+html.anbona-night .anbona-header-btn:hover{background:rgba(255,255,255,.24);}
+html.anbona-night .anbona-header-btn.anbona-btn-main,html.anbona-night .anbona-header-btn.anbona-btn-main:hover{background:#fff;color:#2B62B8;}
+html.anbona-night .anbona-menu-btn{background:rgba(255,255,255,.14);}
+html.anbona-night body.anbona-light .anbona-header{background:linear-gradient(100deg,#1B2A3D,#263C5C);}
+html.anbona-night body.anbona-light .anbona-brand,html.anbona-night body.anbona-light .anbona-topnav a,html.anbona-night body.anbona-light .anbona-header-btn{color:#E8EDF5;}
+html.anbona-night body.anbona-light .anbona-topnav a:hover,html.anbona-night body.anbona-light .anbona-topnav a.on{background:rgba(255,255,255,.14);color:#fff;}
+html.anbona-night body.anbona-light .anbona-header-btn{background:rgba(255,255,255,.14);}
+html.anbona-night body.anbona-light .anbona-header-btn.anbona-btn-main{background:#fff;color:#2B6CE4;}
+
+/* 搜索横幅 */
+html.anbona-night .anbona-hero{background-color:#1D2B45;background-image:linear-gradient(100deg,#1B3A4B,#25406B 55%,#2E3C72);}
+html.anbona-night .anbona-hero > h1,html.anbona-night .anbona-hero > .anbona-hero-sub,html.anbona-night .anbona-hero > .anbona-search-tabs,html.anbona-night .anbona-hero > .anbona-search,html.anbona-night .anbona-hero > .anbona-hotwords{text-shadow:none;}
+html.anbona-night .anbona-hero h1,html.anbona-night .anbona-hero .anbona-hero-sub,html.anbona-night .anbona-hotwords,html.anbona-night .anbona-hotwords a,html.anbona-night .anbona-search-tab{color:#E8EDF5;}
+html.anbona-night .anbona-hotwords a{border-bottom-color:rgba(232,237,245,.45);}
+html.anbona-night .anbona-search-tab:hover{background:rgba(255,255,255,.16);}
+html.anbona-night .anbona-search-tab.on{background:#2C3B57;color:#fff;}
+html.anbona-night .anbona-search{background:#232C3E;box-shadow:0 6px 18px rgba(0,0,0,.36);}
+html.anbona-night .anbona-search input{color:#E8EDF5;}
+html.anbona-night .anbona-search input::placeholder{color:#7C879B;}
+
+/* 卡片 / 侧栏 / 分区 / 面板 */
+html.anbona-night .anbona-card{border:1px solid var(--anbona-line);}
+html.anbona-night .anbona-card:hover{border-color:rgba(82,139,250,.45);}
+html.anbona-night .anbona-card:hover .anbona-card-mask{background:rgba(255,255,255,.03);}
+html.anbona-night .anbona-sidebar,html.anbona-night .anbona-panel,html.anbona-night .anbona-detail,html.anbona-night .anbona-detail-bar,html.anbona-night .anbona-empty{background:var(--anbona-card);}
+html.anbona-night .anbona-side-item:hover{background:#262F41;color:#CFE0FF;}
+html.anbona-night .anbona-side-title{border-color:var(--anbona-line);}
+html.anbona-night .anbona-side-bullet{background:#3C4658;}
+html.anbona-night .anbona-pagebar a,html.anbona-night .anbona-pagebar span{background:var(--anbona-card);color:var(--anbona-ink-2);}
+html.anbona-night .anbona-pagebar a:hover,html.anbona-night .anbona-pagebar .current{background:var(--anbona-primary);color:#fff;}
+html.anbona-night .anbona-btn-ghost{background:#2A3446;color:#CFE0FF;}
+html.anbona-night .anbona-btn-ghost:hover{background:#33405A;}
+html.anbona-night .anbona-info-grid>div{background:#232C3E;}
+html.anbona-night .anbona-site-visual{background:linear-gradient(140deg,rgba(255,255,255,.05),rgba(18,184,166,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
+html.anbona-night .anbona-panel-title,html.anbona-night .anbona-detail-bar,html.anbona-night .anbona-detail-block,html.anbona-night .anbona-content,html.anbona-night .anbona-meta{border-color:var(--anbona-line);}
+html.anbona-night .anbona-footer{border-color:var(--anbona-line);}
+html.anbona-night .anbona-backtop{box-shadow:0 6px 16px rgba(0,0,0,.45);}
+
+/* 暗夜 LOGO：白天用深色版，暗夜用白色版 */
+.anbona-logo-night{display:none;}
+html.anbona-night .anbona-logo-day{display:none;}
+html.anbona-night .anbona-logo-night{display:block;}
+
+@media (max-width:960px){
+  html.anbona-night .anbona-topnav.open,html.anbona-night body.anbona-light .anbona-topnav.open{background:#1B2A3D;}
+  html.anbona-night .anbona-side-item{background:#232C3E;}
+}

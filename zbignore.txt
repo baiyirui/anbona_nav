@@ -1,0 +1,7 @@
+docs
+*.log
+*.psd
+*.zip
+*.zba
+*.html
+_probe
