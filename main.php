@@ -208,7 +208,7 @@ function anbona_admin_upload_row($label, $type, $file, $tip)
 .anbona-cfg input[type=text] {width:70%;min-width:220px;}
 .anbona-cfg textarea {width:98%;font-family:Consolas,Monaco,monospace;}
 .anbona-cfg .anbona-tip {color:#8a93a3;font-size:12px;}
-.anbona-cfg .anbona-save {margin:16px 0 0;padding:9px 30px;}
+.anbona-cfg .anbona-save {float:none;width:auto;height:auto;margin:16px 0 0;padding:8px 30px;text-align:center;line-height:1.5;white-space:nowrap;}
 .anbona-cfg .anbona-fav-ops {margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;}
 .anbona-cfg .anbona-fav-ops .button {float:none;width:auto;height:auto;margin:0;padding:5px 14px;text-align:center;line-height:1.5;white-space:nowrap;}
 .anbona-swatches {display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px;}
