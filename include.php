@@ -391,6 +391,30 @@ function anbona_meta_compat($a, $key, $default)
     return '';
 }
 
+/** 主字段名 → 后台兼容字段配置项 的映射（供编辑页预填、前台读取共用） */
+function anbona_compat_key($name)
+{
+    $map = array(
+        'anbona_url' => 'compat_url',
+        'anbona_icon' => 'compat_icon',
+        'anbona_subtitle' => 'compat_subtitle',
+        'anbona_seo_title' => 'compat_seo_title',
+        'anbona_seo_keywords' => 'compat_seo_keywords',
+        'anbona_seo_description' => 'compat_seo_description',
+    );
+    return isset($map[$name]) ? $map[$name] : '';
+}
+
+/** 读取某主字段时，若为空则返回后台配置的兼容字段值（仅预填/展示用） */
+function anbona_compat_value($a, $name)
+{
+    $ck = anbona_compat_key($name);
+    if ($ck === '') { return ''; }
+    $compat = anbona_compat_field($ck);
+    if ($compat === '' || !isset($a->Metas->$compat)) { return ''; }
+    return trim((string) $a->Metas->$compat);
+}
+
 /** 网址跳转地址：优先自定义字段，没有时退回文章页 */
 function anbona_url($a)
 {
@@ -453,6 +477,45 @@ function ActivePlugin_anbona_nav()
 {
     Add_Filter_Plugin('Filter_Plugin_Admin_TopMenu', 'anbona_nav_AddMenu');
     Add_Filter_Plugin('Filter_Plugin_Post_Save', 'anbona_favicon_hook_save');
+    Add_Filter_Plugin('Filter_Plugin_Edit_Response5', 'anbona_nav_PostFields');
+}
+
+/**
+ * 文章编辑页注入主题自有字段（Z-Blog 原生 FilterMeta 会把所有 meta_ 开头的
+ * POST 自动存入文章 Metas，空值自动删除，因此这里只负责输出输入框）。
+ * 字段名与主题前台读取链一致：anbona_url / anbona_icon / anbona_subtitle / SEO 三件套。
+ */
+function anbona_nav_PostFields()
+{
+    global $article;
+    if (!is_object($article) || $article->Type != 0) { return; }
+
+    $fields = array(
+        array('anbona_url', '网址（需带 http:// 或 https://）', '例如：https://www.baidu.com'),
+        array('anbona_icon', '站点图标', '留空自动抓取 favicon，或填内置图标名 / Emoji'),
+        array('anbona_subtitle', '副标题', '显示在标题下方，留空则不显示'),
+        array('anbona_seo_title', 'SEO 标题', '留空则调用文章标题'),
+        array('anbona_seo_keywords', 'SEO 关键词', '留空则调用文章标签'),
+        array('anbona_seo_description', 'SEO 描述', '留空则调用文章摘要'),
+    );
+    $css = 'margin:5px 3px 0 3px;padding:5px 8px;line-height:1.6;font-size:13px;width:99%;color:#333;border:1px solid #ccd6e4;border-radius:3px;box-sizing:border-box;';
+    echo '<div class="editmod anbona-post-fields" style="margin:8px 0;padding:8px 10px;border:1px solid #e3e8f0;border-radius:4px;">';
+    echo '<div style="font-weight:600;color:#2f5fa8;margin-bottom:4px;">安博纳导航 · 站点字段</div>';
+    foreach ($fields as $f) {
+        $name = $f[0];
+        $val = isset($article->Metas->$name) ? (string) $article->Metas->$name : '';
+        // 主字段为空时，回退显示后台配置的兼容字段值（仅预填，不改动旧数据）
+        if ($val === '') { $val = anbona_compat_value($article, $name); }
+        echo '<div class="editmod" style="margin:4px 0;">';
+        echo '<label for="meta_' . $name . '" class="editinputname">' . htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8') . '：</label>';
+        if ($name === 'anbona_seo_description') {
+            echo '<textarea name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" style="' . $css . 'height:5em;">' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</textarea>';
+        } else {
+            echo '<input type="text" name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '" style="' . $css . '" />';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
 }
 
 /** 后台顶部菜单加入主题配置入口 */
