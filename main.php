@@ -36,13 +36,13 @@ if (isset($_POST['anbona_form'])) {
         $c->footer_note   = anbona_admin_p('footer_note', '发现好用的网站，让效率更高一点');
         $c->field_url     = anbona_admin_field('field_url', 'anbona_url');
         $c->field_icon    = anbona_admin_field('field_icon', 'anbona_icon');
-        $anbona_cu = trim((string) (isset($_POST['compat_url']) ? $_POST['compat_url'] : ''));
-        $anbona_ci = trim((string) (isset($_POST['compat_icon']) ? $_POST['compat_icon'] : ''));
-        $c->compat_url    = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_cu) ? $anbona_cu : '';
-        $c->compat_icon   = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_ci) ? $anbona_ci : '';
-        foreach (array('compat_subtitle', 'compat_seo_title', 'compat_seo_keywords', 'compat_seo_description') as $anbona_ck) {
-            $anbona_cv = trim((string) (isset($_POST[$anbona_ck]) ? $_POST[$anbona_ck] : ''));
-            $c->$anbona_ck = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_cv) ? $anbona_cv : '';
+        $anbona_au = trim((string) (isset($_POST['alias_url']) ? $_POST['alias_url'] : ''));
+        $anbona_ai = trim((string) (isset($_POST['alias_icon']) ? $_POST['alias_icon'] : ''));
+        $c->alias_url    = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_au) ? $anbona_au : '';
+        $c->alias_icon   = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_ai) ? $anbona_ai : '';
+        foreach (array('alias_subtitle', 'alias_seo_title', 'alias_seo_keywords', 'alias_seo_description') as $anbona_ak) {
+            $anbona_av = trim((string) (isset($_POST[$anbona_ak]) ? $_POST[$anbona_ak] : ''));
+            $c->$anbona_ak = preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $anbona_av) ? $anbona_av : '';
         }
         $c->submit_on     = isset($_POST['submit_on']) ? '1' : '0';
         $c->favicon_on    = isset($_POST['favicon_on']) ? '1' : '0';
@@ -350,24 +350,24 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td class="anbona-tip">文章自定义字段名，默认 <code>anbona_icon</code>；留空图标时自动用标题首字生成色块</td>
 </tr>
 <tr>
-  <td align="center"><b>旧网址字段兼容</b></td>
-  <td><input type="text" name="compat_url" value="<?php echo anbona_admin_e(anbona_compat_field('compat_url')); ?>" placeholder="留空表示不启用" /></td>
-  <td class="anbona-tip">老文章若把网址存在其它字段，填该字段名（如 <code>old_url_field</code>），读取时先本主题字段、为空再回退此字段</td>
+  <td align="center"><b>网址字段别名</b></td>
+  <td><input type="text" name="alias_url" value="<?php echo anbona_admin_e(anbona_field_alias('alias_url')); ?>" placeholder="留空表示不启用" /></td>
+  <td class="anbona-tip">若文章网址存在其它自定义字段，填该字段名（如 <code>custom_url</code>）；读取时先本主题字段、为空再回退此字段</td>
 </tr>
 <tr>
-  <td align="center"><b>旧图标字段兼容</b></td>
-  <td><input type="text" name="compat_icon" value="<?php echo anbona_admin_e(anbona_compat_field('compat_icon')); ?>" placeholder="留空表示不启用" /></td>
-  <td class="anbona-tip">老文章的封面 / 图标字段名（如 <code>old_icon_field</code>）；图标字段留空时按顺序回退</td>
+  <td align="center"><b>图标字段别名</b></td>
+  <td><input type="text" name="alias_icon" value="<?php echo anbona_admin_e(anbona_field_alias('alias_icon')); ?>" placeholder="留空表示不启用" /></td>
+  <td class="anbona-tip">站点图标所在的其它自定义字段名（如 <code>custom_icon</code>）；图标字段留空时按顺序回退</td>
 </tr>
 <tr>
-  <td align="center"><b>旧副标题 / SEO 字段</b></td>
+  <td align="center"><b>副标题 / SEO 字段别名</b></td>
   <td>
-    副标题 <input type="text" name="compat_subtitle" value="<?php echo anbona_admin_e(anbona_compat_field('compat_subtitle')); ?>" style="width:36%" placeholder="留空不启用" /><br />
-    SEO标题 <input type="text" name="compat_seo_title" value="<?php echo anbona_admin_e(anbona_compat_field('compat_seo_title')); ?>" style="width:36%" placeholder="留空不启用" />
-    SEO关键词 <input type="text" name="compat_seo_keywords" value="<?php echo anbona_admin_e(anbona_compat_field('compat_seo_keywords')); ?>" style="width:36%" placeholder="留空不启用" /><br />
-    SEO描述 <input type="text" name="compat_seo_description" value="<?php echo anbona_admin_e(anbona_compat_field('compat_seo_description')); ?>" style="width:36%" placeholder="留空不启用" />
+    副标题 <input type="text" name="alias_subtitle" value="<?php echo anbona_admin_e(anbona_field_alias('alias_subtitle')); ?>" style="width:36%" placeholder="留空不启用" /><br />
+    SEO标题 <input type="text" name="alias_seo_title" value="<?php echo anbona_admin_e(anbona_field_alias('alias_seo_title')); ?>" style="width:36%" placeholder="留空不启用" />
+    SEO关键词 <input type="text" name="alias_seo_keywords" value="<?php echo anbona_admin_e(anbona_field_alias('alias_seo_keywords')); ?>" style="width:36%" placeholder="留空不启用" /><br />
+    SEO描述 <input type="text" name="alias_seo_description" value="<?php echo anbona_admin_e(anbona_field_alias('alias_seo_description')); ?>" style="width:36%" placeholder="留空不启用" />
   </td>
-  <td class="anbona-tip">老站若用其它字段存副标题 / SEO，填原字段名；编辑文章时自动预填到本主题对应字段，保存后写入本主题字段</td>
+  <td class="anbona-tip">若副标题 / SEO 存于其它字段，填对应字段名；编辑文章时自动预填到本主题字段，保存后写入本主题字段</td>
 </tr>
 </table>
 <input type="submit" class="button anbona-save" value="保存基础设置" />

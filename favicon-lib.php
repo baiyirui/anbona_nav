@@ -220,9 +220,9 @@ function anbona_favicon_remote_url($url)
 function anbona_favicon_for_post($post)
 {
     if (!anbona_favicon_on()) { return ''; }
-    $manual = anbona_meta_compat($post, 'field_icon', 'anbona_icon');
+    $manual = anbona_meta_with_alias($post, 'field_icon', 'anbona_icon');
     if (strlen($manual) > 4) { return ''; }
-    $url = anbona_meta_compat($post, 'field_url', 'anbona_url');
+    $url = anbona_meta_with_alias($post, 'field_url', 'anbona_url');
     if ($url === '') { return ''; }
     $cached = anbona_favicon_fetch($url);
     if ($cached !== '') { return $cached; }
@@ -245,7 +245,7 @@ function anbona_favicon_scan($limit = 200)
     $list = GetList($limit, null, null, null, null, null, array('has_subcate' => true));
     if (is_array($list)) {
         foreach ($list as $post) {
-            $url = anbona_meta_compat($post, 'field_url', 'anbona_url');
+            $url = anbona_meta_with_alias($post, 'field_url', 'anbona_url');
             if ($url === '') { continue; }
             $r = anbona_favicon_fetch($url);
             if ($r === '') { $fail++; } else { $ok++; }

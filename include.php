@@ -368,63 +368,63 @@ function anbona_meta($a, $key, $default)
     return '';
 }
 
-/** 兼容字段名（后台可配置）：用于读取旧主题遗留的网址/图标字段。返回空串表示未配置。 */
-function anbona_compat_field($key)
+/** 字段别名（后台可配置）：从自定义字段别名读取数据。返回空串表示未配置。 */
+function anbona_field_alias($key)
 {
     $v = trim((string) anbona_opt($key, ''));
     return preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $v) ? $v : '';
 }
 
 /**
- * 带兼容回退的字段读取：先读本主题主字段，为空再读后台配置的兼容字段。
- * 兼容字段由用户在后台自行填写，代码不硬编码任何第三方主题前缀。
+ * 带字段别名回退的读取：先读本主题主字段，为空再读后台配置的别名字段。
+ * 别名由用户在后台自行填写，代码不硬编码任何第三方前缀。
  */
-function anbona_meta_compat($a, $key, $default)
+function anbona_meta_with_alias($a, $key, $default)
 {
     $v = anbona_meta($a, $key, $default);
     if ($v !== '') { return $v; }
-    $compat = anbona_compat_field($key === 'field_url' ? 'compat_url' : 'compat_icon');
-    if ($compat === '') { return ''; }
-    if (isset($a->Metas->$compat)) {
-        return trim((string) $a->Metas->$compat);
+    $alias = anbona_field_alias($key === 'field_url' ? 'alias_url' : 'alias_icon');
+    if ($alias === '') { return ''; }
+    if (isset($a->Metas->$alias)) {
+        return trim((string) $a->Metas->$alias);
     }
     return '';
 }
 
-/** 主字段名 → 后台兼容字段配置项 的映射（供编辑页预填、前台读取共用） */
-function anbona_compat_key($name)
+/** 主字段名 → 后台字段别名配置项 的映射（供编辑页预填、前台读取共用） */
+function anbona_alias_key($name)
 {
     $map = array(
-        'anbona_url' => 'compat_url',
-        'anbona_icon' => 'compat_icon',
-        'anbona_subtitle' => 'compat_subtitle',
-        'anbona_seo_title' => 'compat_seo_title',
-        'anbona_seo_keywords' => 'compat_seo_keywords',
-        'anbona_seo_description' => 'compat_seo_description',
+        'anbona_url' => 'alias_url',
+        'anbona_icon' => 'alias_icon',
+        'anbona_subtitle' => 'alias_subtitle',
+        'anbona_seo_title' => 'alias_seo_title',
+        'anbona_seo_keywords' => 'alias_seo_keywords',
+        'anbona_seo_description' => 'alias_seo_description',
     );
     return isset($map[$name]) ? $map[$name] : '';
 }
 
-/** 读取某主字段时，若为空则返回后台配置的兼容字段值（仅预填/展示用） */
-function anbona_compat_value($a, $name)
+/** 读取某主字段时，若为空则返回后台配置的别名字段值（仅预填/展示用） */
+function anbona_alias_value($a, $name)
 {
-    $ck = anbona_compat_key($name);
+    $ck = anbona_alias_key($name);
     if ($ck === '') { return ''; }
-    $compat = anbona_compat_field($ck);
-    if ($compat === '' || !isset($a->Metas->$compat)) { return ''; }
-    return trim((string) $a->Metas->$compat);
+    $alias = anbona_field_alias($ck);
+    if ($alias === '' || !isset($a->Metas->$alias)) { return ''; }
+    return trim((string) $a->Metas->$alias);
 }
 
 /** 网址跳转地址：优先自定义字段，没有时退回文章页 */
 function anbona_url($a)
 {
-    $u = anbona_meta_compat($a, 'field_url', 'anbona_url');
+    $u = anbona_meta_with_alias($a, 'field_url', 'anbona_url');
     if ($u === '') { $u = $a->Url; }
     return $u;
 }
 
 /**
- * 图标地址规范化：老站数据常把图片存成 http://localhost/... ，
+ * 图标地址规范化：若图片地址写成 http://localhost/... ，
  * 直接在访客浏览器输出会指向访客自己的机器导致裂图，这里换成本站 host。
  */
 function anbona_icon_url($src)
@@ -440,10 +440,10 @@ function anbona_icon_url($src)
     return $src;
 }
 
-/** 站点图标：手动字段（含兼容字段）优先 → 本地缓存 favicon → 外站兜底；再没有由模板显示首字色块 */
+/** 站点图标：手动字段（含别名字段）优先 → 本地缓存 favicon → 外站兜底；再没有由模板显示首字色块 */
 function anbona_icon($a)
 {
-    $i = anbona_meta_compat($a, 'field_icon', 'anbona_icon');
+    $i = anbona_meta_with_alias($a, 'field_icon', 'anbona_icon');
     if (strlen($i) > 4) { return anbona_icon_url($i); }
     return anbona_favicon_for_post($a);
 }
@@ -521,8 +521,8 @@ function anbona_nav_PostFields()
     foreach ($fields as $f) {
         $name = $f[0];
         $val = isset($article->Metas->$name) ? (string) $article->Metas->$name : '';
-        // 主字段为空时，回退显示后台配置的兼容字段值（仅预填，不改动旧数据）
-        if ($val === '') { $val = anbona_compat_value($article, $name); }
+        // 主字段为空时，回退显示后台配置的别名字段值（仅预填，不改动原数据）
+        if ($val === '') { $val = anbona_alias_value($article, $name); }
         echo '<div class="editmod" style="margin:4px 0;">';
         echo '<label for="meta_' . $name . '" class="editinputname">' . htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8') . '：</label>';
         if ($name === 'anbona_seo_description') {
