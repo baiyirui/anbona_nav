@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.7.0 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.8.0 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
@@ -496,6 +496,108 @@ function anbona_nav_AddMenu(&$m)
         '',
         'topmenu_anbona_nav'
     ));
+}
+
+/** 页脚样式：simple 简介款（默认）/ full 完整款 */
+function anbona_footer_style()
+{
+    return anbona_opt('footer_style', 'simple') === 'full' ? 'full' : 'simple';
+}
+
+/** 完整款页脚友情链接：每行「名称|网址」，只收 http(s) 公网地址，最多 40 条 */
+function anbona_footer_links()
+{
+    $raw = (string) anbona_opt('footer_links', '');
+    $out = array();
+    foreach (explode("\n", str_replace("\r", "\n", $raw)) as $line) {
+        $line = trim($line);
+        if ($line === '' || strpos($line, '|') === false) { continue; }
+        $p = explode('|', $line, 2);
+        $name = trim($p[0]);
+        $url = trim($p[1]);
+        if ($name === '' || !preg_match('#^https?://[^\s<>"\']{4,250}$#i', $url)) { continue; }
+        $out[] = array('name' => $name, 'url' => $url);
+        if (count($out) >= 40) { break; }
+    }
+    return $out;
+}
+
+/** 二维码图片：只接受本站根相对路径或本站域名下的附件，避免主题包引用外站资源 */
+function anbona_footer_qr($key)
+{
+    global $zbp;
+    $s = trim((string) anbona_opt($key, ''));
+    if ($s === '') { return ''; }
+    if (strpos($s, '/') === 0 && strpos($s, '//') !== 0) { return $s; }
+    $host = rtrim((string) $zbp->host, '/');
+    if ($host !== '' && strpos($s, $host . '/') === 0) { return $s; }
+    return '';
+}
+
+/**
+ * 统一页脚渲染：前台模板与「提交好站」独立页共用，保证两处样式一致。
+ * 版权标识沿用 Z-Blog 官方「Powered By {$zblogphphtml}」写法；
+ * $powered 由 Z-Blog 模板传入官方版权标签，独立页传空串则不显示该项。
+ */
+function anbona_footer_render($powered = '')
+{
+    global $zbp;
+    $host = (string) $zbp->host;
+    $name = (string) $zbp->name;
+    $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+    $copyright = '&copy; ' . date('Y') . ' <a href="' . $e($host) . '">' . $e($name) . '</a>'
+        . ' &nbsp;·&nbsp; ' . $e(anbona_opt('footer_note', '发现好用的网站，让效率更高一点'));
+    $nav = '<a href="' . $e(anbona_home_url()) . '" target="_blank" rel="noopener">返回主站</a>'
+        . '<span class="anbona-sep">|</span><a href="' . $e($host . 'zb_users/theme/' . anbona_id() . '/submit-form.php') . '">提交好站</a>'
+        . ($powered !== '' ? '<span class="anbona-sep">|</span>' . $powered : '')
+        . '<span class="anbona-sep">|</span>安博纳导航Nav主题';
+
+    if (anbona_footer_style() !== 'full') {
+        echo '<footer class="anbona-footer"><div class="container"><p>' . $copyright . '</p>'
+            . '<p style="margin-top:6px">' . $nav . '</p></div></footer>';
+        return;
+    }
+
+    $intro = (string) anbona_opt('footer_intro', '');
+    $logo = anbona_logo_url();
+    $brand = $logo !== ''
+        ? '<img class="anbona-foot-logo" src="' . $e($logo) . '" alt="' . $e($name) . '">'
+        : '<span class="anbona-foot-logo anbona-foot-logo-text">' . $e(anbona_shortname($name)) . '</span>';
+    $links = anbona_footer_links();
+    $linksHtml = '';
+    if ($links) {
+        $items = array();
+        foreach ($links as $l) {
+            $items[] = '<a href="' . $e($l['url']) . '" target="_blank" rel="noopener">' . $e($l['name']) . '</a>';
+        }
+        $linksHtml = '<div class="anbona-foot-links"><h4>友情链接</h4><div class="anbona-foot-link-grid">'
+            . implode('', $items) . '</div></div>';
+    }
+    $qrHtml = '';
+    $qr1 = anbona_footer_qr('footer_qr1');
+    $qr2 = anbona_footer_qr('footer_qr2');
+    if ($qr1 !== '' || $qr2 !== '') {
+        $qrHtml = '<div class="anbona-foot-qrs">';
+        if ($qr1 !== '') {
+            $qrHtml .= '<div class="anbona-foot-qr"><img src="' . $e($qr1) . '" alt="二维码">'
+                . '<span>' . $e(anbona_opt('footer_qr1_label', '扫码关注')) . '</span></div>';
+        }
+        if ($qr2 !== '') {
+            $qrHtml .= '<div class="anbona-foot-qr"><img src="' . $e($qr2) . '" alt="二维码">'
+                . '<span>' . $e(anbona_opt('footer_qr2_label', '扫码联系')) . '</span></div>';
+        }
+        $qrHtml .= '</div>';
+    }
+
+    echo '<footer class="anbona-footer anbona-footer-full"><div class="container">';
+    echo '<div class="anbona-foot-main">';
+    echo '<div class="anbona-foot-about">' . $brand
+        . ($intro !== '' ? '<p>' . nl2br($e($intro)) . '</p>' : '') . '</div>';
+    echo $linksHtml;
+    echo $qrHtml;
+    echo '</div>';
+    echo '<div class="anbona-foot-bottom"><p>' . $copyright . '</p><p style="margin-top:6px">' . $nav . '</p></div>';
+    echo '</div></footer>';
 }
 
 /** 配置页标签 */

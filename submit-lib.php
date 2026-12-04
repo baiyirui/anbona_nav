@@ -75,6 +75,59 @@ function anbona_submit_valid_icon($icon)
     return null;
 }
 
+/**
+ * 提交页「获取 TKD」：抓取目标站首页的 Title / Keywords / Description。
+ * 复用 favicon 层的 URL 校验与 SSRF 防护，只取 http(s) 公网地址；失败返回空值。
+ */
+function anbona_submit_tkd($url)
+{
+    $empty = array('title' => '', 'keywords' => '', 'description' => '');
+    $u = anbona_favicon_parse($url);
+    if (!$u) { return $empty; }
+    $r = anbona_favicon_http($u['auth'] . '/');
+    $html = isset($r[0]) ? (string) $r[0] : '';
+    $code = isset($r[2]) ? (int) $r[2] : 0;
+    if ($code < 200 || $code >= 400 || $html === '') { return $empty; }
+    if (strlen($html) > 300000) { $html = substr($html, 0, 300000); }
+
+    // 目标站可能是 GBK 系列编码；无 mbstring 时保持原样，避免误转
+    if (function_exists('mb_convert_encoding') && preg_match('/charset\s*=\s*["\']?\s*(gb2312|gbk|gb18030)/i', $html, $cm)) {
+        $html = mb_convert_encoding($html, 'UTF-8', strtoupper($cm[1]));
+    } elseif (function_exists('mb_convert_encoding') && !mb_check_encoding($html, 'UTF-8')) {
+        $html = mb_convert_encoding($html, 'UTF-8', 'auto');
+    }
+
+    $out = $empty;
+    if (preg_match('/<title\b[^>]*>(.*?)<\/title>/is', $html, $m)) {
+        $out['title'] = anbona_submit_tkd_clean($m[1]);
+    }
+    if (preg_match_all('/<meta\b[^>]*>/i', $html, $ms)) {
+        foreach ($ms[0] as $tag) {
+            if (!preg_match('/\bname\s*=\s*["\']?(keywords|description)["\']?/i', $tag, $nm)) { continue; }
+            if (!preg_match('/\bcontent\s*=\s*(["\'])(.*?)\1/is', $tag, $cm)) { continue; }
+            $key = strtolower($nm[1]);
+            $out[$key === 'keywords' ? 'keywords' : 'description'] = anbona_submit_tkd_clean($cm[2]);
+        }
+    }
+    return $out;
+}
+
+/** TKD 文本清洗：去标签、解实体、压空白、限长 */
+function anbona_submit_tkd_clean($s)
+{
+    $s = strip_tags((string) $s);
+    $s = html_entity_decode($s, ENT_QUOTES, 'UTF-8');
+    $s = preg_replace('/[\r\n\t]+/u', ' ', $s);
+    $s = preg_replace('/\s{2,}/u', ' ', $s);
+    $s = trim($s);
+    if (function_exists('mb_substr')) {
+        $s = mb_substr($s, 0, 200, 'UTF-8');
+    } else {
+        $s = substr($s, 0, 600);
+    }
+    return $s;
+}
+
 /** 投稿列表：$status 为 null 表示全部 */
 function anbona_submit_list($status = null, $limit = 100)
 {

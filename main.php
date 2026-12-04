@@ -34,6 +34,14 @@ if (isset($_POST['anbona_form'])) {
         $c->hero_title    = anbona_admin_p('hero_title', '发现好用的网站');
         $c->hero_sub      = anbona_admin_p('hero_sub', '一站收录工具、素材与灵感，打开就能用');
         $c->footer_note   = anbona_admin_p('footer_note', '发现好用的网站，让效率更高一点');
+        $anbona_fstyle = anbona_admin_p('footer_style', 'simple');
+        $c->footer_style  = $anbona_fstyle === 'full' ? 'full' : 'simple';
+        $c->footer_intro  = anbona_admin_p('footer_intro', '');
+        $c->footer_links  = anbona_admin_p('footer_links', '');
+        $c->footer_qr1       = anbona_admin_p('footer_qr1', '');
+        $c->footer_qr1_label = anbona_admin_p('footer_qr1_label', '扫码关注');
+        $c->footer_qr2       = anbona_admin_p('footer_qr2', '');
+        $c->footer_qr2_label = anbona_admin_p('footer_qr2_label', '扫码联系');
         $c->submit_on     = isset($_POST['submit_on']) ? '1' : '0';
         $c->favicon_on    = isset($_POST['favicon_on']) ? '1' : '0';
         $c->favicon_remote = isset($_POST['favicon_remote']) ? '1' : '0';
@@ -345,6 +353,34 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td align="center"><b>页脚说明</b></td>
   <td><input type="text" name="footer_note" value="<?php echo anbona_admin_e(anbona_admin_cfg('footer_note','发现好用的网站，让效率更高一点')); ?>" /></td>
   <td class="anbona-tip">显示在版权行</td>
+</tr>
+<tr>
+  <td align="center"><b>页脚样式</b></td>
+  <td><select name="footer_style">
+    <option value="simple"<?php echo anbona_admin_sel('footer_style','simple','simple'); ?>>简介款（默认，版权两行）</option>
+    <option value="full"<?php echo anbona_admin_sel('footer_style','full','simple'); ?>>完整款（站点介绍 + 友情链接 + 二维码）</option>
+  </select></td>
+  <td class="anbona-tip">全站页脚与「提交好站」页同步生效；默认简介款，内容由下方配置项填写</td>
+</tr>
+<tr>
+  <td align="center"><b>完整款 · 站点介绍</b></td>
+  <td><textarea name="footer_intro" rows="3" style="width:98%;box-sizing:border-box;padding:6px;font-size:13px;" placeholder="一句话介绍你的站点，留空则不显示"><?php echo anbona_admin_e(anbona_admin_cfg('footer_intro','')); ?></textarea></td>
+  <td class="anbona-tip">显示在完整款页脚左侧 LOGO 下方</td>
+</tr>
+<tr>
+  <td align="center"><b>完整款 · 友情链接</b></td>
+  <td><textarea name="footer_links" rows="6" style="width:98%;box-sizing:border-box;padding:6px;font-size:13px;" placeholder="每行一条：名称|https://网址"><?php echo anbona_admin_e(anbona_admin_cfg('footer_links','')); ?></textarea></td>
+  <td class="anbona-tip">格式：名称|网址，一行一条；只收 http(s) 地址，最多 40 条，留空则不显示链接区</td>
+</tr>
+<tr>
+  <td align="center"><b>完整款 · 二维码</b></td>
+  <td>
+    <div style="margin-bottom:6px"><input type="text" name="footer_qr1" value="<?php echo anbona_admin_e(anbona_admin_cfg('footer_qr1','')); ?>" placeholder="二维码图片地址 1（本站附件）" style="width:98%" /></div>
+    <div style="margin-bottom:6px"><input type="text" name="footer_qr1_label" value="<?php echo anbona_admin_e(anbona_admin_cfg('footer_qr1_label','扫码关注')); ?>" placeholder="二维码文字 1" style="width:98%" /></div>
+    <div style="margin-bottom:6px"><input type="text" name="footer_qr2" value="<?php echo anbona_admin_e(anbona_admin_cfg('footer_qr2','')); ?>" placeholder="二维码图片地址 2（本站附件）" style="width:98%" /></div>
+    <input type="text" name="footer_qr2_label" value="<?php echo anbona_admin_e(anbona_admin_cfg('footer_qr2_label','扫码联系')); ?>" placeholder="二维码文字 2" style="width:98%" />
+  </td>
+  <td class="anbona-tip">只接受本站路径或本站域名下的图片地址；先把二维码上传到本站附件再填地址，留空则不显示</td>
 </tr>
 </table>
 <input type="submit" class="button anbona-save" value="保存基础设置" />
@@ -670,7 +706,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 
 <?php if ($act === 'about') { ?>
 <div class="anbona-about">
-<h2>安博纳导航Nav主题 v1.7.0</h2>
+<h2>安博纳导航Nav主题 v1.8.0</h2>
 <p>一套完全原创、基于 Z-BlogPHP 的全屏自适应网址导航主题：纯亮蓝顶栏与极浅蓝白搜索横幅、固定左侧分类航道、原创几何插画与线条图标、自适应网址卡片网格，并内置完整的后台主题配置。</p>
 <p><b>演示站：</b><a href="https://cp.abn.cn/" target="_blank" rel="noopener">https://cp.abn.cn/</a>　　<b>主题主页：</b><a href="https://www.abn.cn/" target="_blank" rel="noopener">https://www.abn.cn/</a></p>
 <p><b>功能亮点</b></p>
@@ -687,7 +723,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 11. 网址块列数（2–10 列或自适应）与每分类显示条数（全局默认 + 逐分类覆盖）均可后台配置。<br/>
 12. 提交好站：访客通过主题内 <code>submit-form.php</code> 提交站点，后台「站点审核」通过后自动发布为导航文章。</p>
 <p><b>数据字段说明</b>：网址跳转地址 = 文章自定义字段 <code>anbona_url</code>（留空跳文章页）；站点图标 = <code>anbona_icon</code>（留空自动取标题首字生成彩色图标）；两个字段名均可在「基础设置」中修改；一级分类自动作为首页分区与左侧航道。</p>
-<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.7.0）。</p>
+<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.8.0）。</p>
 </div>
 <?php } ?>
 
