@@ -100,8 +100,8 @@ echo '<!DOCTYPE html><html lang="zh-CN" class="' . $anbona_e(anbona_html_class()
 echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
 echo '<title>申请收录 - ' . $anbona_e($zbp->name) . '</title>';
 echo '<link rel="icon" href="' . $anbona_e(anbona_favicon_url()) . '">';
-echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/style.css?ver=1.8.2d') . '">';
-echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/submit.css?ver=1.8.2d') . '">';
+echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/style.css?ver=1.8.2e') . '">';
+echo '<link rel="stylesheet" href="' . $anbona_e($anbona_base . 'style/submit.css?ver=1.8.2e') . '">';
 echo '</head><body class="' . $anbona_e(anbona_body_class() . ' anbona-submit-page') . '">';
 
 /* 顶栏与首页共用同一套结构：LOGO + 一级分类菜单 */
@@ -165,7 +165,7 @@ echo '<a class="anbona-submit-back" href="' . $anbona_e($zbp->host) . '">← 返
 echo '</div></div>';
 echo anbona_footer_render();
 echo '<button id="anbona-backtop" class="anbona-backtop" type="button" aria-label="回到顶部">&#8593;</button>';
-echo '<script src="' . $anbona_e($anbona_base . 'script/main.js?ver=1.8.2d') . '"></script>';
-echo '<script src="' . $anbona_e($anbona_base . 'script/submit.js?ver=1.8.2d') . '"></script>';
+echo '<script src="' . $anbona_e($anbona_base . 'script/main.js?ver=1.8.2e') . '"></script>';
+echo '<script src="' . $anbona_e($anbona_base . 'script/submit.js?ver=1.8.2e') . '"></script>';
 echo anbona_footer_code();
 echo '</body></html>';

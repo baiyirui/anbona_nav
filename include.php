@@ -274,9 +274,21 @@ function anbona_grid_css()
 {
     $n = anbona_num('grid_cols', 0, 0, 12);
     if ($n < 1) { return ''; }
-    $mid = min($n, 3);
-    $s  = 'body .anbona-grid{grid-template-columns:repeat(' . $n . ',minmax(0,1fr));}' . "\n";
-    $s .= '@media (max-width:960px){body .anbona-grid{grid-template-columns:repeat(' . $mid . ',minmax(0,1fr));}}' . "\n";
+    // 屏幕自适应：浏览器变窄时逐级减少列数，避免卡片被压得过小。
+    // 视口由宽到窄对应目标列数依次收窄，且不超过后台设置列数。
+    $steps = array(
+        array(1300, 5),
+        array(1100, 4),
+        array(960, 3),
+    );
+    $s = 'body .anbona-grid{grid-template-columns:repeat(' . $n . ',minmax(0,1fr));}' . "\n";
+    for ($i = 0; $i < count($steps); $i++) {
+        $w = $steps[$i][0];
+        $cols = max(2, min($n, $steps[$i][1]));
+        if ($cols < $n) {
+            $s .= '@media (max-width:' . $w . 'px){body .anbona-grid{grid-template-columns:repeat(' . $cols . ',minmax(0,1fr));}}' . "\n";
+        }
+    }
     $s .= '@media (max-width:640px){body .anbona-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}' . "\n";
     return $s;
 }

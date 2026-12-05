@@ -109,16 +109,53 @@
     });
   }
 
-  /* 移动端菜单 */
+  /* 移动端菜单：分类侧栏抽屉（桌面端保持原顶部导航开合） */
   let menu = document.getElementById('anbona-menu-btn');
   let nav = document.getElementById('anbona-topnav');
-  if (menu && nav) {
-    menu.addEventListener('click', function () { nav.classList.toggle('open'); });
+  let sideEl = document.querySelector('.anbona-sidebar');
+  let mask = document.getElementById('anbona-side-mask');
+  if (!mask) {
+    mask = document.createElement('div');
+    mask.id = 'anbona-side-mask';
+    mask.className = 'anbona-side-mask';
+    document.body.appendChild(mask);
+  }
+  function sideOpen(open) {
+    if (sideEl) { sideEl.classList.toggle('open', open); }
+    mask.classList.toggle('open', open);
+    document.body.classList.toggle('anbona-side-open', open);
+  }
+  function isMobile() { return window.matchMedia('(max-width:960px)').matches; }
+  if (menu) {
+    menu.addEventListener('click', function () {
+      if (isMobile() && sideEl) {
+        sideOpen(!sideEl.classList.contains('open'));
+      } else if (nav) {
+        nav.classList.toggle('open');
+      }
+    });
+  }
+  mask.addEventListener('click', function () { sideOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sideEl && sideEl.classList.contains('open')) { sideOpen(false); }
+  });
+  if (nav) {
     let links = nav.querySelectorAll('a');
     for (let q = 0; q < links.length; q++) {
       links[q].addEventListener('click', function () { nav.classList.remove('open'); });
     }
   }
+  /* 手机端点分类后自动收起抽屉 */
+  let sideItems = document.querySelectorAll('.anbona-side-item');
+  for (let s = 0; s < sideItems.length; s++) {
+    sideItems[s].addEventListener('click', function () {
+      if (isMobile()) { sideOpen(false); }
+    });
+  }
+  /* 视口放大回桌面时复位抽屉状态 */
+  window.addEventListener('resize', function () {
+    if (!isMobile() && sideEl && sideEl.classList.contains('open')) { sideOpen(false); }
+  });
 
   /* 暗夜模式：自动切换时每分钟复查，跨 22:00 / 06:00 自动生效 */
   let root = document.documentElement;

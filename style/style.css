@@ -207,16 +207,16 @@ body.anbona-light .anbona-topnav.open{background:rgba(255,255,255,.98);}
 }
 @media (max-width:960px){
   .anbona-layout{grid-template-columns:1fr;}
-  .anbona-sidebar{position:static;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;gap:6px;padding:10px;}
-  .anbona-side-title{width:100%;margin-bottom:2px;}
-  .anbona-side-item{height:34px;padding:0 10px;background:#F5F8FE;}
+  /* 分类侧栏：改为左侧抽屉，默认隐藏，点顶部汉堡按钮从左侧滑入 */
+  .anbona-sidebar{position:fixed;left:0;top:0;bottom:0;z-index:90;width:264px;max-width:82vw;max-height:none;overflow-y:auto;overscroll-behavior:contain;display:block;border-radius:0;padding:18px 12px;box-shadow:8px 0 30px rgba(20,50,120,.20);transform:translateX(-102%);transition:transform .28s ease;}
+  .anbona-sidebar.open{transform:translateX(0);}
+  .anbona-side-title{margin-bottom:10px;}
+  .anbona-side-item{height:42px;margin-bottom:2px;}
+  .anbona-side-mask{position:fixed;inset:0;z-index:85;background:rgba(15,30,60,.42);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;}
+  .anbona-side-mask.open{opacity:1;visibility:visible;}
+  body.anbona-side-open{overflow:hidden;}
   .anbona-art-player,.anbona-art-chip-orange,.anbona-art-ai{display:none;}
   .anbona-topnav{display:none;}
-  .anbona-topnav.open{display:flex;position:absolute;left:0;right:0;top:68px;flex-wrap:wrap;gap:2px;padding:10px 20px;background:rgba(30,80,180,.98);box-shadow:0 8px 18px rgba(20,50,130,.26);}
-  .anbona-topnav.open a{color:#fff;}
-  .anbona-topnav.open a:hover,.anbona-topnav.open a.on{background:rgba(255,255,255,.18);color:#fff;}
-  body.anbona-light .anbona-topnav.open a{color:#fff;}
-  body.anbona-light .anbona-topnav.open a:hover,body.anbona-light .anbona-topnav.open a.on{background:rgba(255,255,255,.2);color:#fff;}
   .anbona-menu-btn{display:block;}
   .anbona-hero h1{font-size:calc(var(--anbona-fs) + 12px);}
 }
