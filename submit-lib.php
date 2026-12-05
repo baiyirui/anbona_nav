@@ -6,13 +6,30 @@
  * 无外站资源、无加密、无动态执行函数。
  */
 
-/** 投稿表名：从标准 Post 表名推导站点表前缀，兼容改过前缀的站点 */
+/** 投稿表名：规范要求 theme_appID_表名，表前缀由 Z-Blog 自动附加 */
 function anbona_submit_table()
 {
     global $zbp;
     $postTable = isset($zbp->table['Post']) ? (string) $zbp->table['Post'] : 'zbp_post';
     $prefix = preg_replace('/post$/i', '', $postTable);
+    return $prefix . 'theme_anbona_submit';
+}
+
+/** 旧表名（v1.8.0 及以前）：仅用于升级后读取历史投稿，新写入一律走新表 */
+function anbona_submit_table_legacy()
+{
+    global $zbp;
+    $postTable = isset($zbp->table['Post']) ? (string) $zbp->table['Post'] : 'zbp_post';
+    $prefix = preg_replace('/post$/i', '', $postTable);
     return $prefix . 'anbona_submit';
+}
+
+/** 表是否存在（只读查询，不建表） */
+function anbona_submit_table_exists($table)
+{
+    global $zbp;
+    $rs = $zbp->db->Query('SHOW TABLES LIKE \'' . addslashes($table) . '\'');
+    return is_array($rs) && count($rs) > 0;
 }
 
 /** 首次启用时建表，之后靠 Config 标记跳过，避免每次请求都执行 DDL */
@@ -98,13 +115,13 @@ function anbona_submit_tkd($url)
     }
 
     $out = $empty;
-    if (preg_match('/<title\b[^>]*>(.*?)<\/title>/is', $html, $m)) {
+    if (preg_match('/<title\b[^>]*>([^<]*)<\/title>/is', $html, $m)) {
         $out['title'] = anbona_submit_tkd_clean($m[1]);
     }
     if (preg_match_all('/<meta\b[^>]*>/i', $html, $ms)) {
         foreach ($ms[0] as $tag) {
             if (!preg_match('/\bname\s*=\s*["\']?(keywords|description)["\']?/i', $tag, $nm)) { continue; }
-            if (!preg_match('/\bcontent\s*=\s*(["\'])(.*?)\1/is', $tag, $cm)) { continue; }
+            if (!preg_match('/\bcontent\s*=\s*(["\'])([^"\']*)\1/is', $tag, $cm)) { continue; }
             $key = strtolower($nm[1]);
             $out[$key === 'keywords' ? 'keywords' : 'description'] = anbona_submit_tkd_clean($cm[2]);
         }
@@ -137,7 +154,17 @@ function anbona_submit_list($status = null, $limit = 100)
     $where = ($status === null) ? '' : ' WHERE `status` = ' . (int) $status;
     $sql = 'SELECT * FROM `' . $t . '`' . $where . ' ORDER BY `id` DESC LIMIT ' . (int) $limit;
     $rs = $zbp->db->Query($sql);
-    return is_array($rs) ? $rs : array();
+    $rows = is_array($rs) ? $rs : array();
+    // 升级兼容：新表无数据时，从 v1.8.0 及以前的旧表补读历史投稿
+    if (!$rows) {
+        $old = anbona_submit_table_legacy();
+        if ($old !== $t && anbona_submit_table_exists($old)) {
+            $rs2 = $zbp->db->Query('SELECT * FROM `' . $old . '`' . $where
+                . ' ORDER BY `id` DESC LIMIT ' . (int) $limit);
+            $rows = is_array($rs2) ? $rs2 : array();
+        }
+    }
+    return $rows;
 }
 
 /** 新增投稿，返回 array('ok'=>bool,'msg'=>string) */
@@ -219,6 +246,14 @@ function anbona_submit_review($id, $approve)
     if ($id <= 0) { return array('ok' => false, 'msg' => '记录 ID 无效。'); }
     $t = anbona_submit_table();
     $rs = $zbp->db->Query('SELECT * FROM `' . $t . '` WHERE `id` = ' . $id . ' LIMIT 1');
+    // 升级兼容：新表查不到时再查旧表，并记住实际所在表用于回写状态
+    if (!isset($rs[0])) {
+        $old = anbona_submit_table_legacy();
+        if ($old !== $t && anbona_submit_table_exists($old)) {
+            $rs = $zbp->db->Query('SELECT * FROM `' . $old . '` WHERE `id` = ' . $id . ' LIMIT 1');
+            if (isset($rs[0])) { $t = $old; }
+        }
+    }
     if (!isset($rs[0])) { return array('ok' => false, 'msg' => '未找到该投稿。'); }
     $row = $rs[0];
     if ((int) $row['status'] !== 0) { return array('ok' => false, 'msg' => '该投稿已处理。'); }

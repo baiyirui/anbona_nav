@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.0 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.8.1 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
@@ -547,7 +547,7 @@ function anbona_footer_render($powered = '')
     $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
     $copyright = '&copy; ' . date('Y') . ' <a href="' . $e($host) . '">' . $e($name) . '</a>'
         . ' &nbsp;·&nbsp; ' . $e(anbona_opt('footer_note', '发现好用的网站，让效率更高一点'));
-    $nav = '<a href="' . $e(anbona_home_url()) . '" target="_blank" rel="noopener">返回主站</a>'
+    $nav = '<a href="' . $e(anbona_home_url()) . '">返回主站</a>'
         . '<span class="anbona-sep">|</span><a href="' . $e($host . 'zb_users/theme/' . anbona_id() . '/submit-form.php') . '">提交好站</a>'
         . ($powered !== '' ? '<span class="anbona-sep">|</span>' . $powered : '')
         . '<span class="anbona-sep">|</span>安博纳导航Nav主题';

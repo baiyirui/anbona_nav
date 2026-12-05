@@ -1,5 +1,5 @@
 {php}
-$anbona_link = anbona_url($article);
+$anbona_link = htmlspecialchars(anbona_url($article), ENT_QUOTES, 'UTF-8');
 $anbona_ico  = anbona_icon($article);
 $anbona_ch   = anbona_initial($article);
 $anbona_bg   = anbona_color($article);

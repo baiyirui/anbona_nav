@@ -72,47 +72,91 @@ function anbona_favicon_key($u)
     return md5($u['host'] . ($u['port'] > 0 ? ':' . $u['port'] : ''));
 }
 
-/** 简单 HTTP GET，失败返回 array('', '', 0) */
+/** 从 Network 组件响应头取指定值；兼容 1.7.0（不依赖 1.7.2 才有的 getResponseHeader） */
+function anbona_http_header($http, $name)
+{
+    if (function_exists('method_exists') && method_exists($http, 'getResponseHeader')) {
+        $v = $http->getResponseHeader($name);
+        if ($v !== '') { return $v; }
+    }
+    $all = (function_exists('method_exists') && method_exists($http, 'getAllResponseHeaders'))
+        ? (string) $http->getAllResponseHeaders() : '';
+    foreach (explode("\n", str_replace("\r", "\n", $all)) as $line) {
+        $line = trim($line);
+        if (stripos($line, $name . ':') === 0) { return trim(substr($line, strlen($name) + 1)); }
+    }
+    return '';
+}
+
+/** 把 Location 头解析为绝对 URL（仅 http/https），失败返回空串 */
+function anbona_http_abs_url($base, $loc)
+{
+    $loc = trim((string) $loc);
+    if ($loc === '') { return ''; }
+    $p = parse_url($base);
+    if (!is_array($p) || empty($p['scheme']) || empty($p['host'])) { return ''; }
+    $scheme = strtolower($p['scheme']);
+    $auth = $scheme . '://' . $p['host'] . (isset($p['port']) ? ':' . (int) $p['port'] : '');
+    if (strpos($loc, '#') !== false) { $loc = substr($loc, 0, strpos($loc, '#')); }
+    if (strpos($loc, '//') === 0) { return $scheme . ':' . $loc; }
+    if (preg_match('/^https?:\/\//i', $loc)) { return $loc; }
+    if ($loc[0] === '/') { return $auth . $loc; }
+    $path = isset($p['path']) ? $p['path'] : '/';
+    $dir = substr($path, 0, strrpos($path, '/') + 1);
+    $parts = explode('/', $dir . $loc);
+    $out = array();
+    foreach ($parts as $s) {
+        if ($s === '' || $s === '.') { continue; }
+        if ($s === '..') { array_pop($out); continue; }
+        $out[] = $s;
+    }
+    return $auth . '/' . implode('/', $out);
+}
+
+/**
+ * HTTP GET：使用 Z-BlogPHP Network 组件，禁用自动跟随重定向；
+ * 每次 3xx 都由调用方手动解析 Location，并在下一跳开头重新执行 anbona_favicon_parse()
+ * 的 SSRF 校验（内网 / 回环 / 链路本地地址全部拒绝），最多 3 跳且用已访问集合防循环。
+ * 返回 array(body, content-type, http-code)，失败返回 array('', '', 0)。
+ */
 function anbona_favicon_http($url)
 {
-    $body = '';
-    $type = '';
-    $code = 0;
-    $ua = 'Mozilla/5.0 (compatible; AnbonaNavFavicon/1.6)';
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, array(
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => 3,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_TIMEOUT => 8,
-            CURLOPT_USERAGENT => $ua,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
-        ));
-        $body = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-        curl_close($ch);
-    } else {
-        $ctx = stream_context_create(array('http' => array(
-            'timeout' => 8,
-            'follow_location' => 1,
-            'max_redirects' => 3,
-            'header' => 'User-Agent: ' . $ua . "\r\n",
-        )));
-        $body = @file_get_contents($url, false, $ctx);
-        if (isset($http_response_header) && is_array($http_response_header)) {
-            foreach ($http_response_header as $h) {
-                if (preg_match('/^HTTP\/\S+\s+(\d{3})/i', $h, $m)) { $code = (int) $m[1]; }
-                if (stripos($h, 'Content-Type:') === 0) { $type = trim(substr($h, 13)); }
-            }
+    if (!class_exists('Network')) { return array('', '', 0); }
+    $ua = 'Mozilla/5.0 (compatible; AnbonaNav/1.8)';
+    $seen = array();
+    $current = (string) $url;
+
+    for ($hop = 0; $hop <= 3; $hop++) {
+        // 每一跳都做 SSRF 校验：重定向目标也走这里，不能只校验首个 host
+        $u = anbona_favicon_parse($current);
+        if (!$u) { return array('', '', 0); }
+        $mark = strtolower($current);
+        if (isset($seen[$mark])) { return array('', '', 0); }
+        $seen[$mark] = 1;
+
+        $http = Network::Create();
+        if (!is_object($http)) { return array('', '', 0); }
+        $http->open('GET', $current);
+        if (method_exists($http, 'setMaxRedirs')) { $http->setMaxRedirs(0); }
+        if (method_exists($http, 'setTimeOuts')) { $http->setTimeOuts(3, 3, 3, 8); }
+        if (method_exists($http, 'setRequestHeader')) { $http->setRequestHeader('User-Agent', $ua); }
+        $http->send();
+
+        $code = (int) $http->status;
+        $body = (string) $http->responseText;
+        $type = anbona_http_header($http, 'Content-Type');
+
+        if ($code >= 300 && $code < 400) {
+            $next = anbona_http_abs_url($current, anbona_http_header($http, 'Location'));
+            if ($next === '') { return array('', '', $code); }
+            $current = $next;
+            continue;
         }
+        if ($body === '') { return array('', '', $code); }
+        if (strlen($body) > 512000) { $body = substr($body, 0, 512000); }
+        return array($body, strtolower($type), $code);
     }
-    if ($body === false || $body === '') { return array('', '', 0); }
-    if (strlen($body) > 512000) { $body = substr($body, 0, 512000); }
-    return array($body, strtolower($type), $code);
+    return array('', '', 0);
 }
 
 /** 从首页 HTML 里找所有 link rel=icon 地址（返回去重后的候选数组） */
@@ -121,10 +165,10 @@ function anbona_favicon_from_html($html, $root, $u)
     $out = array();
     if ($html === '' || !preg_match_all('/<link\b[^>]*>/i', $html, $ms)) { return $out; }
     foreach ($ms[0] as $tag) {
-        if (!preg_match('/\brel\s*=\s*(["\']?)(.*?)\1(?:\s|>|$)/i', $tag, $rm)) { continue; }
+        if (!preg_match('/\brel\s*=\s*(["\']?)([^"\'>]*)\1(?:\s|>|$)/i', $tag, $rm)) { continue; }
         $rel = strtolower(trim($rm[2]));
         if (!preg_match('/(^|[\s])(?:shortcut\s+)?icon([\s]|$)/i', $rel)) { continue; }
-        if (!preg_match('/\bhref\s*=\s*(["\']?)(.*?)\1(?:\s|>|$)/i', $tag, $hm)) { continue; }
+        if (!preg_match('/\bhref\s*=\s*(["\']?)([^"\'>]*)\1(?:\s|>|$)/i', $tag, $hm)) { continue; }
         $href = html_entity_decode(trim($hm[2]), ENT_QUOTES, 'UTF-8');
         if ($href === '') { continue; }
         // 跳过 data: / javascript: 等伪协议（部分站点用空的 data:;base64 占位）
