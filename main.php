@@ -723,7 +723,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 11. 网址块列数（2–10 列或自适应）与每分类显示条数（全局默认 + 逐分类覆盖）均可后台配置。<br/>
 12. 提交好站：访客通过主题内 <code>submit-form.php</code> 提交站点，后台「站点审核」通过后自动发布为导航文章。</p>
 <p><b>数据字段说明</b>：网址跳转地址 = 文章自定义字段 <code>anbona_url</code>（留空跳文章页）；站点图标 = <code>anbona_icon</code>（留空自动取标题首字生成彩色图标）；两个字段名均可在「基础设置」中修改；一级分类自动作为首页分区与左侧航道。</p>
-<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.8.2c）。</p>
+<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.8.2d）。</p>
 </div>
 <?php } ?>
 
