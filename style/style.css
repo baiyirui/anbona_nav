@@ -208,7 +208,7 @@ body.anbona-light .anbona-topnav.open{background:rgba(255,255,255,.98);}
 @media (max-width:960px){
   .anbona-layout{grid-template-columns:1fr;}
   /* 分类侧栏：改为左侧抽屉，默认隐藏，点顶部汉堡按钮从左侧滑入 */
-  .anbona-sidebar{position:fixed;left:0;top:0;bottom:0;z-index:90;width:264px;max-width:82vw;max-height:none;overflow-y:auto;overscroll-behavior:contain;display:block;border-radius:0;padding:18px 12px;box-shadow:8px 0 30px rgba(20,50,120,.20);transform:translateX(-102%);transition:transform .28s ease;}
+  .anbona-sidebar{position:fixed;left:0;top:0;bottom:auto;z-index:90;width:232px;max-width:76vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:block;border-radius:0;padding:18px 12px;box-shadow:8px 0 30px rgba(20,50,120,.20);transform:translateX(-102%);transition:transform .28s ease;}
   .anbona-sidebar.open{transform:translateX(0);}
   .anbona-side-title{margin-bottom:10px;}
   .anbona-side-item{height:42px;margin-bottom:2px;}
