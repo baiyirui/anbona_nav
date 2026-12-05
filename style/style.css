@@ -263,7 +263,8 @@ html.anbona-night .anbona-hero-art .anbona-art-player{display:none;}
 /* ---------- 功能备注：卡片拆分点击（标题直达网址 / 其他区域进详情页） ---------- */
 .anbona-card{position:relative;cursor:pointer;}
 .anbona-card-mask{position:absolute;inset:0;z-index:1;border-radius:inherit;}
-.anbona-card-top,.anbona-card > p{position:relative;z-index:2;pointer-events:none;}
+.anbona-card-top{pointer-events:none;}
+.anbona-card > p{position:relative;z-index:2;pointer-events:none;}
 .anbona-card-title{position:relative;z-index:3;pointer-events:auto;color:inherit;transition:color .16s;}
 .anbona-card-title:hover{color:var(--anbona-primary-deep);text-decoration:underline;text-underline-offset:3px;}
 .anbona-card-badge{pointer-events:none;}
