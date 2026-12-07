@@ -175,12 +175,18 @@ function anbona_admin_cat_map_from_post($prefix)
     }
     return implode("\n", $out);
 }
-function anbona_admin_csrf()
+function anbona_admin_csrf_html()
 {
     global $zbp;
-    if (function_exists('CheckIsRefererValid')) {
-        echo '<input type="hidden" name="csrfToken" value="' . $zbp->GetCSRFToken() . '">';
-    }
+    if (!function_exists('CheckIsRefererValid')) { return ''; }
+    $token = $zbp->GetCSRFToken();
+    return <<<HTML
+<input type="hidden" name="csrfToken" value="{$token}">
+HTML;
+}
+function anbona_admin_csrf()
+{
+    echo anbona_admin_csrf_html();
 }
 function anbona_admin_SubMenu($id)
 {
@@ -192,9 +198,16 @@ function anbona_admin_SubMenu($id)
         array('自定义代码', 'css_set'),
         array('关于主题', 'about'),
     );
+    $items = array();
     foreach ($tabs as $t) {
-        echo '<a href="?act=' . $t[1] . '"><span class="m-left ' . ($id === $t[1] ? 'm-now' : '') . '">' . $t[0] . '</span></a>';
+        $now  = $id === $t[1] ? 'm-now' : '';
+        $act  = $t[1];
+        $name = $t[0];
+        $items[] = <<<HTML
+<a href="?act={$act}"><span class="m-left {$now}">{$name}</span></a>
+HTML;
     }
+    echo str_replace(array("\r", "\n"), '', implode('', $items));
 }
 function anbona_admin_upload_row($label, $type, $file, $tip)
 {
@@ -202,15 +215,23 @@ function anbona_admin_upload_row($label, $type, $file, $tip)
     $dir = $zbp->usersdir . 'theme/' . basename(str_replace('\\', '/', dirname(__FILE__))) . '/image/';
     $has = is_file($dir . $file);
     $src = 'image/' . $file . '?t=' . time();
-    echo '<tr>';
-    echo '<td align="center"><b>' . $label . '</b></td>';
-    echo '<td><form method="post" enctype="multipart/form-data" action="save.php?type=' . $type . '" style="margin:0;display:flex;align-items:center;gap:8px">';
-    anbona_admin_csrf();
-    echo '<input type="file" name="anbona_file" size="28" />';
-    echo '<input type="submit" class="button" value="上传并保存" />';
-    echo '</form></td>';
-    echo '<td>' . ($has ? '<img src="' . $src . '" height="38" style="max-width:220px;background:#f2f5fa;padding:3px 6px;border-radius:4px" />' : '<span style="color:#999">未上传</span>') . '<br/><span style="color:#999">' . $tip . '</span></td>';
-    echo '</tr>';
+    $csrf = trim(anbona_admin_csrf_html());
+    if ($has) {
+        $preview = <<<HTML
+<img src="{$src}" height="38" style="max-width:220px;background:#f2f5fa;padding:3px 6px;border-radius:4px" />
+HTML;
+    } else {
+        $preview = <<<HTML
+<span style="color:#999">未上传</span>
+HTML;
+    }
+    echo <<<HTML
+<tr>
+<td align="center"><b>{$label}</b></td>
+<td><form method="post" enctype="multipart/form-data" action="save.php?type={$type}" style="margin:0;display:flex;align-items:center;gap:8px">{$csrf}<input type="file" name="anbona_file" size="28" /><input type="submit" class="button" value="上传并保存" /></form></td>
+<td>{$preview}<br/><span style="color:#999">{$tip}</span></td>
+</tr>
+HTML;
 }
 ?>
 <style type="text/css">
@@ -419,9 +440,16 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
       'ink'    => array('石墨黑','#3B4453'),
     );
     $anbona_cur = anbona_admin_cfg('color_scheme','blue');
+    $anbona_swatches = array();
     foreach ($anbona_pal as $k => $v) {
-      echo '<label class="anbona-swatch"><input type="radio" name="color_scheme" value="' . $k . '"' . ($anbona_cur === $k ? ' checked="checked"' : '') . ' /><i style="background:' . $v[1] . '"></i>' . $v[0] . '</label>';
+      $anbona_ck = $anbona_cur === $k ? ' checked="checked"' : '';
+      $anbona_c_label = $v[0];
+      $anbona_c_color = $v[1];
+      $anbona_swatches[] = <<<HTML
+<label class="anbona-swatch"><input type="radio" name="color_scheme" value="{$k}"{$anbona_ck} /><i style="background:{$anbona_c_color}"></i>{$anbona_c_label}</label>
+HTML;
     }
+    echo str_replace(array("\r", "\n"), '', implode('', $anbona_swatches));
     ?>
     </div>
     <div class="anbona-tip">选择后，顶栏、分类高亮、卡片描边、按钮、横幅渐变会整体换色。</div>
@@ -469,7 +497,12 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
           if ((int) $anbona_c->ParentID === 0) { $anbona_ids[] = (int) $anbona_c->ID . ':' . htmlspecialchars($anbona_c->Name); }
       }
   }
-  if (count($anbona_ids)) { echo '<br/>本站一级分类：' . implode('　', $anbona_ids); }
+  if (count($anbona_ids)) {
+      $anbona_ids_html = implode('　', $anbona_ids);
+      echo <<<HTML
+<br/>本站一级分类：{$anbona_ids_html}
+HTML;
+  }
   ?>
   </div></td>
 </tr>
@@ -483,9 +516,14 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
   <td><select name="grid_cols">
     <?php
     $anbona_cols = array('0' => '自适应（按屏宽自动排布，默认）', '2' => '2 列', '3' => '3 列', '4' => '4 列', '5' => '5 列', '6' => '6 列', '8' => '8 列', '10' => '10 列');
+    $anbona_cols_html = array();
     foreach ($anbona_cols as $k => $v) {
-        echo '<option value="' . $k . '"' . anbona_admin_sel('grid_cols', $k, '0') . '>' . $v . '</option>';
+        $anbona_c_sel = anbona_admin_sel('grid_cols', $k, '0');
+        $anbona_cols_html[] = <<<HTML
+<option value="{$k}"{$anbona_c_sel}>{$v}</option>
+HTML;
     }
+    echo str_replace(array("\r", "\n"), '', implode('', $anbona_cols_html));
     ?>
   </select>
   <div class="anbona-tip">网址块列表一行显示的个数；手机端固定 2 列、平板最多 3 列，避免挤成一团</div></td>
@@ -546,15 +584,16 @@ $anbona_default_num = anbona_admin_e(anbona_admin_cfg('per_cat_num', '12'));
     $nv  = isset($anbona_num_map[$cid]) ? $anbona_num_map[$cid] : '';
     $svg = $iv !== '' ? anbona_icon_svg($iv) : '';
     $prev = $svg !== '' ? $svg : ($iv !== '' ? anbona_admin_e($iv) : '—');
-    echo '<tr>';
-    echo '<td align="center"><b>' . anbona_admin_e($anbona_c->Name) . '</b><br/><span class="anbona-tip">ID ' . $cid . '</span></td>';
-    echo '<td><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">';
-    echo '<span class="anbona-icon-preview" id="anbona_prev_' . $cid . '">' . $prev . '</span>';
-    echo '<input type="text" name="anbona_icon_' . $cid . '" id="anbona_icon_' . $cid . '" value="' . anbona_admin_e($iv) . '" placeholder="内置名 / class / 站内图片路径 / Emoji" oninput="anbonaIconInput(' . $cid . ',this.value)" style="flex:1;min-width:200px" />';
-    echo '<button type="button" class="button" onclick="anbonaOpenIcons(' . $cid . ')">选内置图标</button>';
-    echo '</div></td>';
-    echo '<td><input type="number" name="anbona_num_' . $cid . '" value="' . anbona_admin_e($nv) . '" min="1" max="60" placeholder="留空用全局 ' . $anbona_default_num . '" style="width:120px" /> <span class="anbona-tip">条</span></td>';
-    echo '</tr>';
+    $cname = anbona_admin_e($anbona_c->Name);
+    $iv_e  = anbona_admin_e($iv);
+    $nv_e  = anbona_admin_e($nv);
+    echo <<<HTML
+<tr>
+<td align="center"><b>{$cname}</b><br/><span class="anbona-tip">ID {$cid}</span></td>
+<td><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="anbona-icon-preview" id="anbona_prev_{$cid}">{$prev}</span><input type="text" name="anbona_icon_{$cid}" id="anbona_icon_{$cid}" value="{$iv_e}" placeholder="内置名 / class / 站内图片路径 / Emoji" oninput="anbonaIconInput({$cid},this.value)" style="flex:1;min-width:200px" /><button type="button" class="button" onclick="anbonaOpenIcons({$cid})">选内置图标</button></div></td>
+<td><input type="number" name="anbona_num_{$cid}" value="{$nv_e}" min="1" max="60" placeholder="留空用全局 {$anbona_default_num}" style="width:120px" /> <span class="anbona-tip">条</span></td>
+</tr>
+HTML;
 } ?>
 </table>
 

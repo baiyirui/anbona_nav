@@ -301,27 +301,22 @@ function anbona_head_extra()
 {
     $p  = anbona_palette();
     $fs = anbona_num('font_size', 14, 12, 18);
-    $s  = anbona_icon_lib_css();
-    $s .= anbona_seo_meta();
-    $s .= '<link rel="shortcut icon" href="' . htmlspecialchars(anbona_favicon_url()) . '">' . "\n";
-    $s .= '<style id="anbona-dynamic-css">' . "\n";
-    $s .= ':root{';
-    $s .= '--anbona-primary:' . $p['primary'] . ';';
-    $s .= '--anbona-primary-deep:' . $p['deep'] . ';';
-    $s .= '--anbona-hero-a:' . $p['hero_a'] . ';';
-    $s .= '--anbona-hero-b:' . $p['hero_b'] . ';';
-    $s .= '--anbona-hero-c:' . $p['hero_c'] . ';';
-    $s .= '--anbona-accent:' . $p['accent'] . ';';
-    $s .= '--anbona-fs:' . $fs . 'px;';
-    $s .= '}' . "\n";
-    $s .= anbona_grid_css();
+    $favicon = htmlspecialchars(anbona_favicon_url(), ENT_QUOTES, 'UTF-8');
+    $grid    = anbona_grid_css();
+    $custom  = '';
     $css = (string) anbona_opt('custom_css', '');
     if ($css !== '') {
-        $s .= str_ireplace(array('</style', '<style'), '', $css) . "\n";
+        $custom = str_ireplace(array('</style', '<style'), '', $css) . "\n";
     }
-    $s .= '</style>' . "\n";
-    $s .= '<script id="anbona-night-init">(function(){const r=document.documentElement,m=r.getAttribute("data-night-mode"),h=new Date().getHours();if(m==="night"||(m==="auto"&&(h>=22||h<6))){r.classList.add("anbona-night");}else{r.classList.remove("anbona-night");}})();</script>' . "\n";
-    return $s;
+
+    /* 动态 CSS / meta / 暗夜初始化脚本统一用一个 Heredoc 组装（规范第 23 条） */
+    return anbona_icon_lib_css() . anbona_seo_meta() . <<<HTML
+<link rel="shortcut icon" href="{$favicon}">
+<style id="anbona-dynamic-css">
+:root{--anbona-primary:{$p['primary']};--anbona-primary-deep:{$p['deep']};--anbona-hero-a:{$p['hero_a']};--anbona-hero-b:{$p['hero_b']};--anbona-hero-c:{$p['hero_c']};--anbona-accent:{$p['accent']};--anbona-fs:{$fs}px;}
+{$grid}{$custom}</style>
+<script id="anbona-night-init">(function(){const r=document.documentElement,m=r.getAttribute("data-night-mode"),h=new Date().getHours();if(m==="night"||(m==="auto"&&(h>=22||h<6))){r.classList.add("anbona-night");}else{r.classList.remove("anbona-night");}})();</script>
+HTML;
 }
 
 /** 页脚统计 / 第三方代码 */
@@ -480,21 +475,31 @@ function anbona_nav_PostFields()
         array('anbona_seo_description', 'SEO 描述', '留空则调用文章摘要'),
     );
     $css = 'margin:5px 3px 0 3px;padding:5px 8px;line-height:1.6;font-size:13px;width:99%;color:#333;border:1px solid #ccd6e4;border-radius:3px;box-sizing:border-box;';
-    echo '<div class="editmod anbona-post-fields" style="margin:8px 0;padding:8px 10px;border:1px solid #e3e8f0;border-radius:4px;">';
-    echo '<div style="font-weight:600;color:#2f5fa8;margin-bottom:4px;">安博纳导航 · 站点字段</div>';
+    $items = array();
     foreach ($fields as $f) {
-        $name = $f[0];
-        $val = isset($article->Metas->$name) ? (string) $article->Metas->$name : '';
-        echo '<div class="editmod" style="margin:4px 0;">';
-        echo '<label for="meta_' . $name . '" class="editinputname">' . htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8') . '：</label>';
+        $name  = $f[0];
+        $id    = 'meta_' . $name;
+        $label = htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8');
+        $ph    = htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8');
+        $val   = isset($article->Metas->$name) ? (string) $article->Metas->$name : '';
+        $val   = htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
         if ($name === 'anbona_seo_description') {
-            echo '<textarea name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" style="' . $css . 'height:5em;">' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</textarea>';
+            $items[] = <<<HTML
+<div class="editmod" style="margin:4px 0;"><label for="{$id}" class="editinputname">{$label}：</label><textarea name="{$id}" id="{$id}" placeholder="{$ph}" style="{$css}height:5em;">{$val}</textarea></div>
+HTML;
         } else {
-            echo '<input type="text" name="meta_' . $name . '" id="meta_' . $name . '" placeholder="' . htmlspecialchars($f[2], ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '" style="' . $css . '" />';
+            $items[] = <<<HTML
+<div class="editmod" style="margin:4px 0;"><label for="{$id}" class="editinputname">{$label}：</label><input type="text" name="{$id}" id="{$id}" placeholder="{$ph}" value="{$val}" style="{$css}" /></div>
+HTML;
         }
-        echo '</div>';
     }
-    echo '</div>';
+    $fields_html = str_replace(array("\r", "\n"), '', implode('', $items));
+    echo <<<HTML
+<div class="editmod anbona-post-fields" style="margin:8px 0;padding:8px 10px;border:1px solid #e3e8f0;border-radius:4px;">
+<div style="font-weight:600;color:#2f5fa8;margin-bottom:4px;">安博纳导航 · 站点字段</div>
+{$fields_html}
+</div>
+HTML;
 }
 
 /** 后台顶部菜单加入主题配置入口 */
@@ -557,59 +562,93 @@ function anbona_footer_render($powered = '')
     $host = (string) $zbp->host;
     $name = (string) $zbp->name;
     $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
-    $copyright = '&copy; ' . date('Y') . ' <a href="' . $e($host) . '">' . $e($name) . '</a>'
-        . ' &nbsp;·&nbsp; ' . $e(anbona_opt('footer_note', '发现好用的网站，让效率更高一点'));
-    $nav = '<a href="' . $e(anbona_home_url()) . '">返回主站</a>'
-        . '<span class="anbona-sep">|</span><a href="' . $e($host . 'zb_users/theme/' . anbona_id() . '/submit-form.php') . '">提交好站</a>'
-        . ($powered !== '' ? '<span class="anbona-sep">|</span>' . $powered : '')
-        . '<span class="anbona-sep">|</span>安博纳导航Nav主题';
+    $v = array(
+        'host'   => $e($host),
+        'name'   => $e($name),
+        'year'   => date('Y'),
+        'note'   => $e(anbona_opt('footer_note', '发现好用的网站，让效率更高一点')),
+        'home'   => $e(anbona_home_url()),
+        'submit' => $e($host . 'zb_users/theme/' . anbona_id() . '/submit-form.php'),
+    );
+    $v['powered'] = $powered !== '' ? '<span class="anbona-sep">|</span>' . $powered : '';
+    $v['top']     = anbona_shortname($name);
+
+    $copyright = <<<HTML
+&copy; {$v['year']} <a href="{$v['host']}">{$v['name']}</a> &nbsp;·&nbsp; {$v['note']}
+HTML;
+    $nav = <<<HTML
+<a href="{$v['home']}">返回主站</a><span class="anbona-sep">|</span><a href="{$v['submit']}">提交好站</a>{$v['powered']}<span class="anbona-sep">|</span>安博纳导航Nav主题
+HTML;
 
     if (anbona_footer_style() !== 'full') {
-        echo '<footer class="anbona-footer"><div class="container"><p>' . $copyright . '</p>'
-            . '<p style="margin-top:6px">' . $nav . '</p></div></footer>';
+        echo <<<HTML
+<footer class="anbona-footer"><div class="container"><p>{$copyright}</p><p style="margin-top:6px">{$nav}</p></div></footer>
+HTML;
         return;
     }
 
     $intro = (string) anbona_opt('footer_intro', '');
+    $intro_html = $intro !== '' ? '<p>' . nl2br($e($intro)) . '</p>' : '';
     $logo = anbona_logo_url();
-    $brand = $logo !== ''
-        ? '<img class="anbona-foot-logo" src="' . $e($logo) . '" alt="' . $e($name) . '">'
-        : '<span class="anbona-foot-logo anbona-foot-logo-text">' . $e(anbona_shortname($name)) . '</span>';
+    if ($logo !== '') {
+        $logo_src = $e($logo);
+        $brand = <<<HTML
+<img class="anbona-foot-logo" src="{$logo_src}" alt="{$v['name']}">
+HTML;
+    } else {
+        $brand = <<<HTML
+<span class="anbona-foot-logo anbona-foot-logo-text">{$v['top']}</span>
+HTML;
+    }
+
     $links = anbona_footer_links();
-    $linksHtml = '';
+    $links_html = '';
     if ($links) {
         $items = array();
         foreach ($links as $l) {
-            $items[] = '<a href="' . $e($l['url']) . '" target="_blank" rel="noopener">' . $e($l['name']) . '</a>';
+            $l_url  = $e($l['url']);
+            $l_name = $e($l['name']);
+            $items[] = <<<HTML
+<a href="{$l_url}" target="_blank" rel="noopener">{$l_name}</a>
+HTML;
         }
-        $linksHtml = '<div class="anbona-foot-links"><h4>友情链接</h4><div class="anbona-foot-link-grid">'
-            . implode('', $items) . '</div></div>';
+        $link_grid = str_replace(array("\r", "\n"), '', implode('', $items));
+        $links_html = <<<HTML
+<div class="anbona-foot-links"><h4>友情链接</h4><div class="anbona-foot-link-grid">{$link_grid}</div></div>
+HTML;
     }
-    $qrHtml = '';
+
+    $qr_html = '';
     $qr1 = anbona_footer_qr('footer_qr1');
     $qr2 = anbona_footer_qr('footer_qr2');
     if ($qr1 !== '' || $qr2 !== '') {
-        $qrHtml = '<div class="anbona-foot-qrs">';
+        $qr_items = array();
         if ($qr1 !== '') {
-            $qrHtml .= '<div class="anbona-foot-qr"><img src="' . $e($qr1) . '" alt="二维码">'
-                . '<span>' . $e(anbona_opt('footer_qr1_label', '扫码关注')) . '</span></div>';
+            $qr1_src   = $e($qr1);
+            $qr1_label = $e(anbona_opt('footer_qr1_label', '扫码关注'));
+            $qr_items[] = <<<HTML
+<div class="anbona-foot-qr"><img src="{$qr1_src}" alt="二维码"><span>{$qr1_label}</span></div>
+HTML;
         }
         if ($qr2 !== '') {
-            $qrHtml .= '<div class="anbona-foot-qr"><img src="' . $e($qr2) . '" alt="二维码">'
-                . '<span>' . $e(anbona_opt('footer_qr2_label', '扫码联系')) . '</span></div>';
+            $qr2_src   = $e($qr2);
+            $qr2_label = $e(anbona_opt('footer_qr2_label', '扫码联系'));
+            $qr_items[] = <<<HTML
+<div class="anbona-foot-qr"><img src="{$qr2_src}" alt="二维码"><span>{$qr2_label}</span></div>
+HTML;
         }
-        $qrHtml .= '</div>';
+        $qr_html = '<div class="anbona-foot-qrs">' . trim(implode('', $qr_items)) . '</div>';
     }
 
-    echo '<footer class="anbona-footer anbona-footer-full"><div class="container">';
-    echo '<div class="anbona-foot-main">';
-    echo '<div class="anbona-foot-about">' . $brand
-        . ($intro !== '' ? '<p>' . nl2br($e($intro)) . '</p>' : '') . '</div>';
-    echo $linksHtml;
-    echo $qrHtml;
-    echo '</div>';
-    echo '<div class="anbona-foot-bottom"><p>' . $copyright . '</p><p style="margin-top:6px">' . $nav . '</p></div>';
-    echo '</div></footer>';
+    echo <<<HTML
+<footer class="anbona-footer anbona-footer-full"><div class="container">
+<div class="anbona-foot-main">
+<div class="anbona-foot-about">{$brand}{$intro_html}</div>
+{$links_html}{$qr_html}
+</div>
+<div class="anbona-foot-bottom"><p>{$copyright}</p><p style="margin-top:6px">{$nav}</p></div>
+</div></footer>
+HTML;
 }
 
 /** 配置页标签 */
@@ -624,7 +663,14 @@ function anbona_nav_SubMenu($id)
         array('站点审核', 'submit_review'),
         array('关于主题', 'about'),
     );
+    $items = array();
     foreach ($tabs as $t) {
-        echo '<a href="?act=' . $t[1] . '"><span class="m-left ' . ($id === $t[1] ? 'm-now' : '') . '">' . $t[0] . '</span></a>';
+        $now  = $id === $t[1] ? 'm-now' : '';
+        $act  = $t[1];
+        $name = $t[0];
+        $items[] = <<<HTML
+<a href="?act={$act}"><span class="m-left {$now}">{$name}</span></a>
+HTML;
     }
+    echo str_replace(array("\r", "\n"), '', implode('', $items));
 }
