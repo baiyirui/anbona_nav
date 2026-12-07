@@ -1,0 +1,52 @@
+name: Pack ZBA
+
+# 打 tag（v1.8.3 这种）时自动打包并发布 Release，审核方与用户可直接下载 .zba 实装测试；
+# 也可在 Actions 页面手动 Run workflow。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    name: Build .zba and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Pack .zba
+        id: pack
+        uses: wdssmq/zbp-app-pack@v1
+        with:
+          path: '.'
+          verbose: 'true'
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ steps.pack.outputs.zba-path }}
+          name: ${{ steps.pack.outputs.app-name }} v${{ steps.pack.outputs.app-version }}
+          tag_name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+          body: |
+            ### 应用信息
+
+            - **应用 ID**：`${{ steps.pack.outputs.app-id }}`
+            - **应用类型**：`${{ steps.pack.outputs.app-type }}`
+            - **版本号**：`${{ steps.pack.outputs.app-version }}`
+            - **最后修改**：`${{ steps.pack.outputs.app-modified }}`
+            - **安装包**：`${{ steps.pack.outputs.zba-name }}`
+
+            安装方式：后台「应用中心」→ 上传该 `.zba` → 启用主题。

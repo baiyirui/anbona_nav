@@ -6,3 +6,11 @@ docs
 *.html
 _probe
 cache/
+
+# 开发 / CI 配置，不进安装包
+.github
+.gitattributes
+.gitignore
+.php-cs-fixer.dist.php
+package.json
+eslint.config.*

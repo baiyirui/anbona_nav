@@ -104,3 +104,26 @@ anbona_nav/
 - v1.4.0：导航与横幅改为亮蓝 + 浅蓝白配色，重出全套截图。
 - v1.3.0：原创化重构，新增 SEO、分类图标、列数配置与暗夜模式。
 - v1.0–v1.2：完成全屏自适应导航结构、后台主题配置与滚动高亮。
+
+## 八、开发与发布（CI）
+
+仓库内置两条 GitHub Actions 工作流，对应官方开发者申请仓库「附加要求」里的两条建议：
+
+| 工作流 | 文件 | 触发 | 作用 |
+| --- | --- | --- | --- |
+| Pack ZBA | `.github/workflows/pack.yml` | 推送 `v*` tag、手动触发 | 用 `wdssmq/zbp-app-pack` 解析 `theme.xml` 并打包 `.zba`，再由 `softprops/action-gh-release` 发布到 Release，用户与审核方可直接下载安装、实装测试 |
+| Lint | `.github/workflows/lint.yml` | 推送到 `main`、Pull Request、手动触发 | 用 `wdssmq/zbp-app-lint` 跑 ESLint（JS）与 PHP-CS-Fixer（PHP）：PR 只查改动文件，推 `main` 与手动触发走全量扫描 |
+
+### 发版流程
+
+1. 改 `theme.xml` 的 `<version>` 与 `<modified>`，同步各文件头注释与静态资源缓存串 `?ver=`；
+2. 提交并推送 `main`，等 Lint 变绿；
+3. 打 tag 并推送：`git tag v1.8.3 && git push origin v1.8.3`；
+4. Pack ZBA 工作流自动出包并在 Release 挂上 `anbona_nav_<version>_<modified>.zba`。
+
+### 代码规范约定
+
+- **JS**：直接使用 `zbp-app-lint` 内置 ESLint 配置（2 空格缩进、双引号、强制分号、LF 换行，含 `zbp` / `bloghost` / `jQuery` 等 Z-Blog 全局变量）。
+- **PHP**：使用仓库内的 `.php-cs-fixer.dist.php`（该 Action 遇到仓库内配置时优先使用）。取舍是：**不启用内置的 `@PhpCsFixer` 全套**，因为它会把全仓库 `array()` 改写成 `[]`、把单行 `if` 展开、把 `die()` 改成 `exit`，而 Z-BlogPHP 核心代码与官方示例统一使用 `array()` 与紧凑单行 `if`，跟着改会与平台风格、插件生态脱节。仓库配置只保留低风险卫生类规则（缩进类型、行尾空白、文件末尾空行、注释格式、`.` 连接空格、多余空行、空语句、未使用的 `use`），不启用任何会改变代码结构的规则。
+- **换行**：由 `.gitattributes`（`* text=auto eol=lf`）在 Git 层统一为 LF，避免 Windows 工作区 CRLF 反复触发 lint 报错。
+- `.php-cs-fixer.dist.php`、`.github`、`.gitattributes` 等开发文件已写进 `zbignore.txt`，不会被打进 `.zba`。

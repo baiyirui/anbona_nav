@@ -1,0 +1,30 @@
+name: Lint
+
+# 统一执行 ESLint（JS，用 Action 内置配置）与 PHP-CS-Fixer（PHP，用仓库内 .php-cs-fixer.dist.php）。
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: ESLint + PHP-CS-Fixer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # 增量模式需要足够的 git 历史才能取到 base 提交
+          fetch-depth: 0
+
+      - name: Lint
+        uses: wdssmq/zbp-app-lint@v1
+        with:
+          path: '.'
+          mode: 'check'
+          eslint: 'true'
+          php: 'true'
+          # PR 只看改动文件；推 main 与手动触发走全量扫描
+          changed-only: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}

@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+# 图片与字体按二进制处理，避免 Git 做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+# 安装包与归档不进版本库换行归一
+*.zba binary
+*.zip binary
