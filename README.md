@@ -2,7 +2,7 @@
 
 - 演示站：https://cp.abn.cn/
 - 主题主页：https://www.abn.cn/
-- 版本：v1.8.3
+- 版本：v1.8.4
 - 适用：Z-BlogPHP 1.7 及以上，PHP 5.6+
 
 ---
@@ -54,7 +54,7 @@
 2. 进入 Z-BlogPHP 后台 → 主题管理 → 启用「安博纳导航Nav主题」。
 3. 后台顶部出现「安博纳导航Nav主题配置」，点击进入设置页。
 4. 在「基础设置」中上传自己的 LOGO / favicon、填写主站地址与首页文案；在「主题配色」中选择配色方案；在「导航设置」中调整首页分类调用与数量。
-5. 保存后刷新前台。若使用 CDN / EdgeOne，建议把 `/zb_system/*` 设为不缓存，并刷新静态资源缓存（样式链接已带 `?ver=1.8.3`）。
+5. 保存后刷新前台。若使用 CDN / EdgeOne，建议把 `/zb_system/*` 设为不缓存，并刷新静态资源缓存（样式链接已带 `?ver=1.8.4`）。
 
 ## 五、数据字段说明
 
@@ -94,6 +94,7 @@ anbona_nav/
 
 ## 七、更新记录
 
+- v1.8.4：按 Z-BlogPHP 应用开发规范速览图做两项低风险优化——后台保存配置后补 `BuildTemplate()`，模板改动即时重建；`anbona_footer_render()` 由 `echo` 改为 `return` HTML 字符串，「申请收录」页去掉 `ob_start()` / `ob_get_clean()` 取页脚的临时写法，模板侧 `echo anbona_footer_render(...)` 保持不变。
 - v1.8.3：按应用开发规范第 23 条，把全部 HTML 拼接改为 Heredoc 一次性组装——`submit-form.php` 整页，`include.php` 的 head 附加内容与文章编辑页字段表单与页脚渲染与配置页标签，`main.php` 的上传行与配色项与列数下拉与分类图标行；不再零散 `echo` / 点号 / `.=` 累积，循环项先拼成字符串变量再 `{$var}` 插值；模板机制与 AJAX 的 `echo json_encode()` 保持原样。
 - v1.8.2：主题为全新发布、无历史用户数据，移除投稿表旧表名兼容读取逻辑，统一只使用 `theme_anbona_submit` 新表。
 - v1.8.1：按官方应用开发规范整改——服务端请求改用 Z-Blog Network 组件，并逐跳校验重定向目标以阻断 SSRF；自建投稿表改为 `theme_anbona_submit` 命名（兼容读取旧表）；提交页 CSS/JS 外置；站内页脚链接改当前窗口打开；抓取接口加会话级限流；正则改否定匹配、网址输出补转义。
@@ -118,7 +119,7 @@ anbona_nav/
 
 1. 改 `theme.xml` 的 `<version>` 与 `<modified>`，同步各文件头注释与静态资源缓存串 `?ver=`；
 2. 提交并推送 `main`，等 Lint 变绿；
-3. 打 tag 并推送：`git tag v1.8.3 && git push origin v1.8.3`；
+3. 打 tag 并推送：`git tag v1.8.4 && git push origin v1.8.4`；
 4. Pack ZBA 工作流自动出包并在 Release 挂上 `anbona_nav_<version>_<modified>.zba`。
 
 ### 代码规范约定

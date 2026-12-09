@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.3 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.8.4 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
@@ -581,10 +581,9 @@ HTML;
 HTML;
 
     if (anbona_footer_style() !== 'full') {
-        echo <<<HTML
+        return <<<HTML
 <footer class="anbona-footer"><div class="container"><p>{$copyright}</p><p style="margin-top:6px">{$nav}</p></div></footer>
 HTML;
-        return;
     }
 
     $intro = (string) anbona_opt('footer_intro', '');
@@ -640,7 +639,7 @@ HTML;
         $qr_html = '<div class="anbona-foot-qrs">' . trim(implode('', $qr_items)) . '</div>';
     }
 
-    echo <<<HTML
+    return <<<HTML
 <footer class="anbona-footer anbona-footer-full"><div class="container">
 <div class="anbona-foot-main">
 <div class="anbona-foot-about">{$brand}{$intro_html}</div>

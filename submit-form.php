@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.3 —— 提交好站（前台独立入口）
+ * 安博纳导航Nav主题 v1.8.4 —— 提交好站（前台独立入口）
  * 访问：zb_users/theme/anbona_nav/submit-form.php
  * 表单提交到本文件自身；「获取 TKD」为同页 AJAX，服务端抓取目标站标题/关键词/描述。
  */
@@ -104,13 +104,13 @@ $anbona_v = array(
     'night'      => $anbona_e(anbona_night_mode()),
     'site'       => $anbona_e($zbp->name),
     'favicon'    => $anbona_e(anbona_favicon_url()),
-    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.3'),
-    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.3'),
+    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.4'),
+    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.4'),
     'body'       => $anbona_e(anbona_body_class() . ' anbona-submit-page'),
     'brand'      => $anbona_e(anbona_brand_url()),
     'home'       => $anbona_e($zbp->host),
-    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.3'),
-    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.3'),
+    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.4'),
+    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.4'),
 );
 
 /* 顶栏 LOGO：有上传图走图片（含暗夜版），否则走字标 */
@@ -196,10 +196,8 @@ if (!$anbona_ok) {
 HTML;
 }
 
-/* 页脚由公共渲染函数输出，这里用输出缓冲取回字符串，保持模板调用方式不变 */
-ob_start();
-anbona_footer_render();
-$anbona_footer_html = ob_get_clean();
+/* 页脚由公共渲染函数返回字符串，直接拼入页面 */
+$anbona_footer_html = anbona_footer_render();
 $anbona_footer_code_html = anbona_footer_code();
 
 $anbona_page = <<<HTML
