@@ -42,7 +42,9 @@ if (isset($_POST['anbona_form'])) {
         $c->footer_qr1_label = anbona_admin_p('footer_qr1_label', '扫码关注');
         $c->footer_qr2       = anbona_admin_p('footer_qr2', '');
         $c->footer_qr2_label = anbona_admin_p('footer_qr2_label', '扫码联系');
-        $c->submit_on     = isset($_POST['submit_on']) ? '1' : '0';
+        $c->submit_on      = isset($_POST['submit_on']) ? '1' : '0';
+        $c->submit_btn_text = anbona_admin_p('submit_btn_text', '申请收录');
+        $c->submit_page_url = anbona_admin_p('submit_page_url', '');
         $c->favicon_on    = isset($_POST['favicon_on']) ? '1' : '0';
         $c->favicon_remote = isset($_POST['favicon_remote']) ? '1' : '0';
     } elseif ($form === 'color') {
@@ -313,8 +315,10 @@ anbona_admin_upload_row('favicon 图标（32×32）', 'favicon', 'favicon.ico', 
 </tr>
 <tr>
   <td align="center"><b>提交好站</b></td>
-  <td><label><input type="checkbox" name="submit_on" value="1"<?php echo anbona_submit_on() ? ' checked="checked"' : ''; ?> /> 允许访客提交站点</label></td>
-  <td class="anbona-tip">前台入口：<code>zb_users/theme/<?php echo anbona_admin_e($anbona_theme_id); ?>/submit-form.php</code>；提交后到「站点审核」处理</td>
+  <td><label><input type="checkbox" name="submit_on" value="1"<?php echo anbona_submit_on() ? ' checked="checked"' : ''; ?> /> 允许访客提交站点</label>
+  <div style="margin-top:6px"><label>顶栏按钮文字：<input type="text" name="submit_btn_text" value="<?php echo anbona_admin_e(anbona_submit_btn_text()); ?>" /></label></div>
+  <div style="margin-top:6px"><label>收录页面地址：<input type="text" name="submit_page_url" value="<?php echo anbona_admin_e((string) anbona_opt('submit_page_url', '')); ?>" placeholder="留空默认 /3.html" /></label></div></td>
+  <td class="anbona-tip">开启后顶栏右侧显示申请收录按钮。收录页用后台「页面管理」新建页面、模板选「申请收录页」，把该页地址填到左侧（留空默认 /3.html）。提交后到「文章管理 → 审核中」处理</td>
 </tr>
 <tr>
   <td align="center"><b>自动站点图标</b></td>
@@ -688,10 +692,10 @@ foreach ((array) $zbp->categories as $anbona_c) {
     $anbona_catname[(int) $anbona_c->ID] = $anbona_c->Name;
 }
 ?>
-<h3>站点审核</h3>
+<h3>站点审核（旧版投稿记录）</h3>
 <div class="anbona-tip" style="margin-bottom:10px">
-  访客提交入口：<code><?php echo anbona_admin_e($zbp->host . 'zb_users/theme/' . $anbona_theme_id . '/submit-form.php'); ?></code>
-  （可加到菜单或页脚）。审核通过即按所选分类自动发布为文章，并写入 <code>anbona_url</code> / <code>anbona_icon</code> 字段；拒绝只保留记录。
+  现在的申请收录页已改为 Z-Blog 原生流程：访客提交后生成一篇「审核中」文章，请到 <b>文章管理 → 审核中</b> 审核，通过后点发布即可上网，网址与图标存在 <code>anbona_url</code> / <code>anbona_icon</code> 字段。
+  本页仅显示旧版主题自建表的历史投稿记录（提交入口原为 <code><?php echo anbona_admin_e($zbp->host . 'zb_users/theme/' . $anbona_theme_id . '/submit-form.php'); ?></code>，现已弃用）。
 </div>
 <table class="tableBorder">
 <tr><th width="6%">ID</th><th width="24%">站点</th><th width="10%">分类</th><th width="22%">网址</th><th width="8%">图标</th><th width="12%">提交时间</th><th width="18%">操作</th></tr>
@@ -746,7 +750,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 
 <?php if ($act === 'about') { ?>
 <div class="anbona-about">
-<h2>安博纳导航Nav主题 v1.8.4</h2>
+<h2>安博纳导航Nav主题 v1.8.5</h2>
 <p>一套完全原创、基于 Z-BlogPHP 的全屏自适应网址导航主题：纯亮蓝顶栏与极浅蓝白搜索横幅、固定左侧分类航道、原创几何插画与线条图标、自适应网址卡片网格，并内置完整的后台主题配置。</p>
 <p><b>演示站：</b><a href="https://cp.abn.cn/" target="_blank" rel="noopener">https://cp.abn.cn/</a>　　<b>主题主页：</b><a href="https://www.abn.cn/" target="_blank" rel="noopener">https://www.abn.cn/</a></p>
 <p><b>功能亮点</b></p>
@@ -763,7 +767,7 @@ foreach ((array) $zbp->categories as $anbona_c) {
 11. 网址块列数（2–10 列或自适应）与每分类显示条数（全局默认 + 逐分类覆盖）均可后台配置。<br/>
 12. 提交好站：访客通过主题内 <code>submit-form.php</code> 提交站点，后台「站点审核」通过后自动发布为导航文章。</p>
 <p><b>数据字段说明</b>：网址跳转地址 = 文章自定义字段 <code>anbona_url</code>（留空跳文章页）；站点图标 = <code>anbona_icon</code>（留空自动取标题首字生成彩色图标）；两个字段名均可在「基础设置」中修改；一级分类自动作为首页分区与左侧航道。</p>
-<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.8.4）。</p>
+<p><b>提示</b>：站点开启 CDN / EdgeOne 时，建议把 <code>/zb_system/*</code> 设为不缓存；修改主题后如样式未更新，请刷新 CDN 缓存（样式链接已带 ?ver=1.8.5）。</p>
 </div>
 <?php } ?>
 

@@ -62,7 +62,10 @@ function anbona_submit_on()
     return (string) $c->submit_on === '1';
 }
 
-/** 图标值白名单：内置图标名或 1~4 个 Emoji，拒绝 URL / 标签 / 路径 */
+/**
+ * 图标值白名单：内置图标名、1~4 个 Emoji，或安全的 http(s) 图标网址。
+ * 网址仅允许 http/https 协议，拒绝 javascript/data/file 等危险协议与标签，避免 XSS。
+ */
 function anbona_submit_valid_icon($icon)
 {
     $icon = trim((string) $icon);
@@ -72,7 +75,68 @@ function anbona_submit_valid_icon($icon)
     if (preg_match('/^[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]{1,4}$/u', $icon)) {
         return $icon;
     }
+    if (preg_match('#^https?://[^\s<>"\']{4,500}$#i', $icon)) {
+        return $icon;
+    }
     return null;
+}
+
+/**
+ * 网址标准化：去协议、去 www.、去尾斜杠、host 小写，用于重复提交比对。
+ * 例：https://www.cms.abn.cn/ 与 http://cms.abn.cn 归一为 cms.abn.cn。
+ * path 保留原样（大小写敏感），仅对 host 做小写归一。
+ */
+function anbona_submit_normalize_url($url)
+{
+    $url = trim((string) $url);
+    if ($url === '') { return ''; }
+    // 去协议（不限定 http/https，兼容历史数据中的其它写法）
+    $url = preg_replace('#^[a-z][a-z0-9+.-]*://#i', '', $url);
+    if ($url === '') { return ''; }
+    // 拆分 host 与 path/query/fragment
+    $pos = strcspn($url, '/?#');
+    $host = strtolower(substr($url, 0, $pos));
+    $rest = substr($url, $pos);
+    // 去 www. 前缀与默认端口
+    if (strpos($host, 'www.') === 0) { $host = substr($host, 4); }
+    $host = preg_replace('#:(80|443)$#', '', $host);
+    // 去 path 末尾斜杠
+    $rest = rtrim($rest, '/');
+    return $host . $rest;
+}
+
+/**
+ * 网址是否已存在：已发布 / 待审核 / 草稿文章 + 自建表历史投稿，全部比对。
+ * 网址统一使用新字段 anbona_url（全新主题，不兼容旧字段）。
+ */
+function anbona_submit_url_exists($url)
+{
+    $key = anbona_submit_normalize_url($url);
+    if ($key === '') { return false; }
+    global $zbp;
+
+    // 1) 原生文章：用 LIKE 粗筛再 unserialize 精确比对，避免全表反序列化
+    $postTable = isset($zbp->table['Post']) ? (string) $zbp->table['Post'] : 'zbp_post';
+    $rows = $zbp->db->Query('SELECT `log_Meta` FROM `' . $postTable
+        . '` WHERE `log_Meta` LIKE \'%anbona_url%\'');
+    foreach ((array) $rows as $row) {
+        $meta = @unserialize((string) (isset($row['log_Meta']) ? $row['log_Meta'] : ''));
+        if (!is_array($meta)) { continue; }
+        if (isset($meta['anbona_url']) && is_string($meta['anbona_url']) && $meta['anbona_url'] !== ''
+            && anbona_submit_normalize_url($meta['anbona_url']) === $key) {
+            return true;
+        }
+    }
+
+    // 2) 自建投稿表：历史投稿（含被拒绝记录）全部纳入比对
+    anbona_submit_ensure_table();
+    $rows = $zbp->db->Query('SELECT `url` FROM `' . anbona_submit_table() . '`');
+    foreach ((array) $rows as $row) {
+        if (anbona_submit_normalize_url(isset($row['url']) ? $row['url'] : '') === $key) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -171,6 +235,10 @@ function anbona_submit_add($data)
     if (!preg_match('#^https?://[^\s<>"\']{4,250}$#i', $url)) {
         return array('ok' => false, 'msg' => '请填写正确的网址，需带 http:// 或 https://。');
     }
+    // 网址去重：已发布 / 待审核 / 历史投稿中存在相同网址则拦截
+    if (anbona_submit_url_exists($url)) {
+        return array('ok' => false, 'msg' => '该网址已收录或正在审核中，请勿重复提交。');
+    }
     $icon = anbona_submit_valid_icon($rawIcon);
     if ($icon === null) {
         return array('ok' => false, 'msg' => '图标只能填内置图标名或 Emoji，不接受网址与图片路径。');
@@ -248,4 +316,113 @@ function anbona_submit_review($id, $approve)
     $zbp->db->Query('UPDATE `' . $t . '` SET `status` = 1, `postid` = ' . (int) $post->ID
         . ' WHERE `id` = ' . $id);
     return array('ok' => true, 'msg' => '已通过并发布为文章。');
+}
+
+/**
+ * 原生待审核投稿：直接创建一篇 Status=审核中 的文章，写入主题自有字段。
+ * 后台「文章管理 → 审核中」可见，管理员点发布即可上网；GetList 默认只取公开文章，
+ * 因此待审核期间不会出现在前台。这是当前申请收录页的入库方式。
+ * 校验逻辑与 anbona_submit_add 保持一致（标题/网址/图标白名单/分类/IP 限流）。
+ */
+function anbona_submit_add_native($data)
+{
+    global $zbp;
+    if (!anbona_submit_on()) {
+        return array('ok' => false, 'msg' => '本站暂未开放提交好站。');
+    }
+
+    $title    = trim(strip_tags((string) (isset($data['title']) ? $data['title'] : '')));
+    $subtitle = trim(strip_tags((string) (isset($data['subtitle']) ? $data['subtitle'] : '')));
+    $url      = trim((string) (isset($data['url']) ? $data['url'] : ''));
+    $cateid   = (int) (isset($data['cateid']) ? $data['cateid'] : 0);
+    $intro    = trim(strip_tags((string) (isset($data['intro']) ? $data['intro'] : '')));
+    $rawIcon  = (string) (isset($data['icon']) ? $data['icon'] : '');
+
+    if (function_exists('mb_substr')) {
+        $title    = mb_substr($title, 0, 60, 'UTF-8');
+        $subtitle = mb_substr($subtitle, 0, 80, 'UTF-8');
+        $intro    = mb_substr($intro, 0, 300, 'UTF-8');
+    } else {
+        $title    = substr($title, 0, 180);
+        $subtitle = substr($subtitle, 0, 240);
+        $intro    = substr($intro, 0, 900);
+    }
+    if ($title === '') {
+        return array('ok' => false, 'msg' => '请填写网站标题。');
+    }
+    if (!preg_match('#^https?://[^\s<>"\']{4,250}$#i', $url)) {
+        return array('ok' => false, 'msg' => '请填写正确的网址，需带 http:// 或 https://。');
+    }
+    // 网址去重：已发布 / 待审核 / 历史投稿中存在相同网址则拦截
+    if (anbona_submit_url_exists($url)) {
+        return array('ok' => false, 'msg' => '该网址已收录或正在审核中，请勿重复提交。');
+    }
+    $icon = anbona_submit_valid_icon($rawIcon);
+    if ($icon === null) {
+        return array('ok' => false, 'msg' => '图标只能填内置图标名或 Emoji，不接受网址与图片路径。');
+    }
+
+    $validCate = false;
+    foreach ((array) $zbp->categories as $cate) {
+        if ((int) $cate->ID === $cateid && (int) $cate->ParentID === 0) {
+            $validCate = true;
+            break;
+        }
+    }
+    if (!$validCate) {
+        return array('ok' => false, 'msg' => '请选择有效的一级分类。');
+    }
+
+    // 防刷：同一 IP 每天最多 5 条，查自建表与原生文章表合计
+    $ip = function_exists('GetGuestIP') ? GetGuestIP() : '';
+    $dayStart = strtotime(date('Y-m-d 00:00:00'));
+    $t = anbona_submit_table();
+    $cnt = $zbp->db->Query('SELECT COUNT(*) AS c FROM `' . $t . '` WHERE `ip` = \''
+        . anbona_submit_esc($ip) . '\' AND `addtime` >= ' . (int) $dayStart);
+    $used = isset($cnt[0]['c']) ? (int) $cnt[0]['c'] : 0;
+    if ($used >= 5) {
+        return array('ok' => false, 'msg' => '今日提交次数已达上限，请明天再试。');
+    }
+
+    /* 作者取管理员（等级最高者），游客投稿统一归属管理员，避免 AuthorID=0 */
+    $anbona_author = (int) $zbp->user->ID;
+    if ($anbona_author <= 0) {
+        $anbona_admin = $zbp->db->Query('SELECT mem_ID FROM `' . $zbp->table['Member']
+            . '` ORDER BY mem_Level DESC LIMIT 1');
+        if (isset($anbona_admin[0]['mem_ID'])) {
+            $anbona_author = (int) $anbona_admin[0]['mem_ID'];
+        }
+    }
+
+    $post = new Post();
+    $post->CateID    = $cateid;
+    $post->AuthorID  = $anbona_author;
+    $post->Status    = ZC_POST_STATUS_AUDITING;
+    $post->Type      = ZC_POST_TYPE_ARTICLE;
+    $post->Title     = $title;
+    $post->Intro     = $intro;
+    $post->Content   = '<p>' . htmlspecialchars($intro, ENT_QUOTES, 'UTF-8') . '</p>';
+    $post->IP        = $ip;
+    $post->PostTime  = time();
+    $post->Tag       = '';
+    $post->Alias     = '';
+    $post->Metas->anbona_url  = $url;
+    $post->Metas->anbona_icon = $icon;
+    if ($subtitle !== '') {
+        $post->Metas->anbona_subtitle = $subtitle;
+    }
+    $post->Save();
+
+    // 同步写一条自建表记录，沿用原限流/审计口径（status=3 表示已转为原生待审核文章）
+    $sql = 'INSERT INTO `' . $t . '` (`title`,`subtitle`,`icon`,`url`,`cateid`,`intro`,`ip`,`status`,`postid`,`addtime`) VALUES ('
+         . '\'' . anbona_submit_esc($title) . '\','
+         . '\'' . anbona_submit_esc($subtitle) . '\','
+         . '\'' . anbona_submit_esc($icon) . '\','
+         . '\'' . anbona_submit_esc($url) . '\','
+         . $cateid . ','
+         . '\'' . anbona_submit_esc($intro) . '\','
+         . '\'' . anbona_submit_esc($ip) . '\',3,' . (int) $post->ID . ',' . time() . ')';
+    $zbp->db->Query($sql);
+
+    return array('ok' => true, 'msg' => '提交成功，请等待站长审核。');
 }

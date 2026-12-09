@@ -1,6 +1,6 @@
 @charset "utf-8";
 /*
- * 安博纳导航Nav主题 v1.8.4
+ * 安博纳导航Nav主题 v1.8.5
  * 字体：纯系统字体栈（system-ui / PingFang SC / Noto Sans SC 等），不内嵌、不外链字体文件，免授权可商用。
  * 配色：主色、强调色、渐变色由 include.php 输出的 CSS 变量覆盖，可在后台主题配置中切换。
  */
@@ -39,9 +39,9 @@ ul,ol,dl,dd,h1,h2,h3,h4,p{margin:0;padding:0;list-style:none;}
 .anbona-header{height:68px;position:fixed;left:0;right:0;top:0;z-index:60;background:#2B6CE4;background:-webkit-linear-gradient(to right,#2C6DE6,#2462D9);background:linear-gradient(to right,#2C6DE6,#2462D9);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 2px 12px rgba(20,60,150,.22);}
 .anbona-header-inner{height:68px;display:flex;align-items:center;gap:26px;}
 .anbona-brand{display:flex;align-items:center;gap:9px;flex:none;color:#fff;}
-.anbona-logo{display:block;width:auto;height:40px;max-width:210px;object-fit:contain;object-position:left center;}
-.anbona-logo:not(.anbona-logo-night){background:rgba(255,255,255,.94);border-radius:8px;padding:3px 8px;box-shadow:0 1px 6px rgba(10,45,110,.18);}
-.anbona-brand-mark{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--anbona-primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;letter-spacing:-1px;}
+.anbona-brand-ico{display:block;width:40px;height:40px;flex:none;}
+.anbona-brand-ico svg{display:block;width:100%;height:100%;}
+.anbona-brand-ico svg rect{transition:fill .2s;}
 .anbona-brand-txt strong{display:block;font-size:calc(var(--anbona-fs) + 5px);line-height:1.1;font-weight:700;letter-spacing:.5px;}
 .anbona-brand-txt small{display:block;font-size:9px;letter-spacing:1.4px;opacity:.72;text-transform:uppercase;}
 .anbona-topnav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;}

@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.4 —— 主题辅助函数
+ * 安博纳导航Nav主题 v1.8.5 —— 主题辅助函数
  * 说明：只使用 Z-BlogPHP 内置 API 与 PHP 标准函数，不依赖其它主题或插件。
  * 网址与站点图标使用本主题自有字段体系 anbona_url / anbona_icon，
  * 字段名可在后台「基础设置」中按需修改，便于接入站点已有数据。
@@ -445,6 +445,23 @@ function anbona_shortname($name)
     return substr((string) $name, 0, 3);
 }
 
+/** 顶栏 SVG 品牌：圆润渐变图形 + 站点名 + 英文，颜色随顶栏 currentColor 自动反白 */
+function anbona_brand_svg($name)
+{
+    $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+    $cn = $e($name);
+    return <<<HTML
+<span class="anbona-brand-ico" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false"><defs><linearGradient id="anbonaMarkGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FD9B0"/><stop offset="1" stop-color="#528BFA"/></linearGradient></defs><rect x="1" y="1" width="42" height="42" rx="13" fill="url(#anbonaMarkGrad)"/><path d="M13 32V12h3.6l10.8 13.5V12H31v20h-3.6L16.6 18.5V32z" fill="#fff"/><circle cx="34.5" cy="10.5" r="3.6" fill="#fff"/></svg></span><span class="anbona-brand-txt"><strong>{$cn}</strong><small>ANBONA NAV / URL DIRECTORY</small></span>
+HTML;
+}
+
+/** 顶栏「申请收录」按钮文字 */
+function anbona_submit_btn_text()
+{
+    $t = trim((string) anbona_opt('submit_btn_text', ''));
+    return $t !== '' ? $t : '申请收录';
+}
+
 /* ---------------- 后台 ---------------- */
 
 RegisterPlugin(anbona_id(), 'ActivePlugin_anbona_nav');
@@ -454,6 +471,157 @@ function ActivePlugin_anbona_nav()
     Add_Filter_Plugin('Filter_Plugin_Admin_TopMenu', 'anbona_nav_AddMenu');
     Add_Filter_Plugin('Filter_Plugin_Post_Save', 'anbona_favicon_hook_save');
     Add_Filter_Plugin('Filter_Plugin_Edit_Response5', 'anbona_nav_PostFields');
+    Add_Filter_Plugin('Filter_Plugin_Index_Begin', 'anbona_nav_SubmitHandler');
+}
+
+/**
+ * 申请收录页表单处理：表单 POST 到原生 Page（如 /3.html）自身，
+ * 由本钩子在 ViewIndex 之前拦截。只响应带 anbona_act 标志的 POST，
+ * 不影响正常页面访问。TKD 走 AJAX，提交走原生待审核文章入库。
+ */
+function anbona_nav_SubmitHandler()
+{
+    if (!isset($_POST['anbona_act'])) { return; }
+    if (!anbona_submit_on()) { return; }
+
+    if (!session_id()) { @session_start(); }
+    if (empty($_SESSION['anbona_submit_token'])) {
+        $_SESSION['anbona_submit_token'] = bin2hex(
+            function_exists('random_bytes') ? random_bytes(16) : openssl_random_pseudo_bytes(16)
+        );
+    }
+    $anbona_token = (string) $_SESSION['anbona_submit_token'];
+    $anbona_token_ok = function ($t) use ($anbona_token) {
+        return function_exists('hash_equals') && hash_equals($anbona_token, (string) $t);
+    };
+    $anbona_act = (string) $_POST['anbona_act'];
+
+    /* 网址查重：同页 AJAX，带 session token，供输入失焦时提示 */
+    if ($anbona_act === 'check_url') {
+        header('Content-Type: application/json; charset=utf-8');
+        if (!$anbona_token_ok(isset($_POST['token']) ? $_POST['token'] : '')) {
+            echo json_encode(array('ok' => false, 'msg' => '校验失败，请刷新页面后重试。'));
+            exit;
+        }
+        require_once dirname(__FILE__) . '/submit-lib.php';
+        $anbona_check_url = trim((string) (isset($_POST['url']) ? $_POST['url'] : ''));
+        if (!preg_match('#^https?://[^\s<>"\']{4,250}$#i', $anbona_check_url)) {
+            echo json_encode(array('ok' => false, 'duplicate' => false, 'msg' => '请先填写正确的 http(s) 网址。'));
+            exit;
+        }
+        $anbona_dup = anbona_submit_url_exists($anbona_check_url);
+        echo json_encode(array(
+            'ok'          => true,
+            'duplicate'   => $anbona_dup,
+            'msg'         => $anbona_dup
+                ? '该网址已收录或正在审核中，请勿重复提交。'
+                : '该网址可以提交。',
+        ));
+        exit;
+    }
+
+    /* TKD 抓取：同页 AJAX，带 session token */
+    if ($anbona_act === 'tkd') {
+        header('Content-Type: application/json; charset=utf-8');
+        if (!$anbona_token_ok(isset($_POST['token']) ? $_POST['token'] : '')) {
+            echo json_encode(array('ok' => false, 'msg' => '校验失败，请刷新页面后重试。'));
+            exit;
+        }
+        $anbona_now = time();
+        if (!isset($_SESSION['anbona_tkd_hits']) || !is_array($_SESSION['anbona_tkd_hits'])) {
+            $_SESSION['anbona_tkd_hits'] = array();
+        }
+        $_SESSION['anbona_tkd_hits'] = array_values(array_filter(
+            $_SESSION['anbona_tkd_hits'],
+            function ($t) use ($anbona_now) { return ($anbona_now - (int) $t) < 60; }
+        ));
+        if (count($_SESSION['anbona_tkd_hits']) >= 15) {
+            echo json_encode(array('ok' => false, 'msg' => '操作过于频繁，请稍后再试。'));
+            exit;
+        }
+        $_SESSION['anbona_tkd_hits'][] = $anbona_now;
+        require_once dirname(__FILE__) . '/submit-lib.php';
+        $anbona_tkd_url = trim((string) (isset($_POST['url']) ? $_POST['url'] : ''));
+        if (!anbona_favicon_parse($anbona_tkd_url)) {
+            echo json_encode(array('ok' => false, 'msg' => '请先填写正确的 http(s) 网址。'));
+            exit;
+        }
+        $anbona_tkd = anbona_submit_tkd($anbona_tkd_url);
+        $anbona_icon_fill = anbona_submit_icon_for_fill($anbona_tkd_url);
+        echo json_encode(array(
+            'ok'          => true,
+            'title'       => $anbona_tkd['title'],
+            'keywords'    => $anbona_tkd['keywords'],
+            'description' => $anbona_tkd['description'],
+            'icon'        => $anbona_icon_fill['url'],
+            'msg'         => $anbona_tkd['title'] === ''
+                ? '未读取到站点信息，请手动填写。'
+                : '已填入标题 / 关键词 / 描述，可手动修改。',
+        ));
+        exit;
+    }
+
+    /* 提交审核：创建原生待审核文章 */
+    if ($anbona_act === 'submit') {
+        require_once dirname(__FILE__) . '/submit-lib.php';
+        $anbona_msg = '表单校验失败，请刷新页面后重试。';
+        if ($anbona_token_ok(isset($_POST['token']) ? $_POST['token'] : '')) {
+            $anbona_result = anbona_submit_add_native($_POST);
+            $anbona_msg = $anbona_result['msg'];
+            if (!empty($anbona_result['ok'])) {
+                unset($_SESSION['anbona_submit_token']);
+            }
+        }
+        // 回填提示到页面：用 URL 参数传递短消息标识，避免跨请求保留 POST 数据
+        $anbona_ok = (strpos($anbona_msg, '成功') !== false);
+        $anbona_q = $anbona_ok ? 'ok' : 'err';
+        $anbona_msg_enc = urlencode(base64_encode($anbona_msg));
+        $anbona_target = anbona_submit_page_url();
+        $anbona_sep = (strpos($anbona_target, '?') === false) ? '?' : '&';
+        header('Location: ' . $anbona_target . $anbona_sep . 'anbona_msg=' . $anbona_q
+            . '&anbona_text=' . $anbona_msg_enc);
+        exit;
+    }
+}
+
+/** 申请收录页面 URL：后台可配置，留空回退 /3.html */
+function anbona_submit_page_url()
+{
+    global $zbp;
+    $url = trim((string) anbona_opt('submit_page_url', ''));
+    if ($url !== '') { return $url; }
+    return rtrim((string) $zbp->host, '/') . '/3.html';
+}
+
+/**
+ * 获取 TKD 后回填到"网站图标"框的图标地址。
+ * 若站点根目录存在 favicon/get.php 图标代理（如 /favicon/get.php?url=xxx），优先用它，
+ * 保证图标框显示的是干净的代理网址；否则回退到主题自带的本地缓存图标 URL。
+ * 返回 array('url'=>string, 'proxy'=>bool)。
+ */
+function anbona_submit_icon_for_fill($site_url)
+{
+    global $zbp;
+    /* 优先用请求 Host，避免站点配置里 host=localhost 时代理 URL 生成错误 */
+    $host = '';
+    if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== '') {
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = $scheme . '://' . $_SERVER['HTTP_HOST'];
+    } else {
+        $host = rtrim((string) $zbp->host, '/');
+    }
+    $proxy_file = isset($zbp->path) ? rtrim((string) $zbp->path, '/') . '/favicon/get.php' : '';
+    if ($proxy_file !== '' && is_file($proxy_file) && anbona_favicon_parse($site_url)) {
+        /* 保持与 /favicon/get.php 既有数据一致的未编码形式（url=https://...）。
+         * 仅转义会截断 query 的 & 与 #，其余字符（含 : / ? =）原样保留。 */
+        $proxy_arg = str_replace(array('&', '#'), array('%26', '%23'), $site_url);
+        return array(
+            'url'   => $host . '/favicon/get.php?url=' . $proxy_arg,
+            'proxy' => true,
+        );
+    }
+    $local = anbona_favicon_fetch($site_url);
+    return array('url' => $local, 'proxy' => false);
 }
 
 /**
@@ -568,7 +736,7 @@ function anbona_footer_render($powered = '')
         'year'   => date('Y'),
         'note'   => $e(anbona_opt('footer_note', '发现好用的网站，让效率更高一点')),
         'home'   => $e(anbona_home_url()),
-        'submit' => $e($host . 'zb_users/theme/' . anbona_id() . '/submit-form.php'),
+        'submit' => $e(anbona_submit_page_url()),
     );
     $v['powered'] = $powered !== '' ? '<span class="anbona-sep">|</span>' . $powered : '';
     $v['top']     = anbona_shortname($name);

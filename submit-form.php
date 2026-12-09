@@ -1,6 +1,6 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.4 —— 提交好站（前台独立入口）
+ * 安博纳导航Nav主题 v1.8.5 —— 提交好站（前台独立入口）
  * 访问：zb_users/theme/anbona_nav/submit-form.php
  * 表单提交到本文件自身；「获取 TKD」为同页 AJAX，服务端抓取目标站标题/关键词/描述。
  */
@@ -55,13 +55,13 @@ if (isset($_POST['anbona_tkd'])) {
         exit;
     }
     $anbona_tkd = anbona_submit_tkd($anbona_tkd_url);
-    $anbona_tkd_icon = anbona_favicon_fetch($anbona_tkd_url);
+    $anbona_icon_fill = anbona_submit_icon_for_fill($anbona_tkd_url);
     echo json_encode(array(
         'ok'          => true,
         'title'       => $anbona_tkd['title'],
         'keywords'    => $anbona_tkd['keywords'],
         'description' => $anbona_tkd['description'],
-        'icon'        => $anbona_tkd_icon,
+        'icon'        => $anbona_icon_fill['url'],
         'msg'         => $anbona_tkd['title'] === ''
             ? '未读取到站点信息，请手动填写。'
             : '已填入标题 / 关键词 / 描述，可手动修改。',
@@ -104,35 +104,19 @@ $anbona_v = array(
     'night'      => $anbona_e(anbona_night_mode()),
     'site'       => $anbona_e($zbp->name),
     'favicon'    => $anbona_e(anbona_favicon_url()),
-    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.4'),
-    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.4'),
+    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.5'),
+    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.5'),
     'body'       => $anbona_e(anbona_body_class() . ' anbona-submit-page'),
     'brand'      => $anbona_e(anbona_brand_url()),
     'home'       => $anbona_e($zbp->host),
-    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.4'),
-    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.4'),
+    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.5'),
+    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.5'),
 );
 
-/* 顶栏 LOGO：有上传图走图片（含暗夜版），否则走字标 */
-$anbona_logo_parts = array();
-if ($anbona_logo) {
-    $anbona_logo_day = $anbona_e($anbona_logo);
-    $anbona_logo_parts[] = <<<HTML
-<img class="anbona-logo anbona-logo-day" src="{$anbona_logo_day}" alt="{$anbona_v['site']}">
-HTML;
-    if ($anbona_logo_night) {
-        $anbona_logo_dark = $anbona_e($anbona_logo_night);
-        $anbona_logo_parts[] = <<<HTML
-<img class="anbona-logo anbona-logo-night" src="{$anbona_logo_dark}" alt="{$anbona_v['site']}">
-HTML;
-    }
-} else {
-    $anbona_short = $anbona_e(anbona_shortname($zbp->name));
-    $anbona_logo_parts[] = <<<HTML
-<span class="anbona-brand-mark">N</span><span class="anbona-brand-txt"><strong>{$anbona_short}</strong><small>NAV DIRECTORY</small></span>
-HTML;
-}
-$anbona_logo_html = str_replace(array("\r", "\n"), '', implode('', $anbona_logo_parts));
+/* 顶栏 LOGO：统一走 SVG 矢量品牌，颜色随顶栏自动适配 */
+$anbona_logo_html = anbona_brand_svg('安博纳导航');
+$anbona_submit_url = $anbona_e($anbona_base . 'submit-form.php');
+$anbona_btn_txt = $anbona_e(anbona_submit_btn_text());
 
 /* 顶栏一级分类链接 */
 $anbona_nav_parts = array();
@@ -167,6 +151,25 @@ HTML;
 }
 $anbona_cats_html = str_replace(array("\r", "\n"), '', implode('', $anbona_cat_parts));
 
+/* 左侧分类栏：与详情页同款结构，分类链接指向各自分类页 */
+$anbona_side_parts = array();
+$anbona_side_parts[] = <<<HTML
+<div class="anbona-side-title"><span class="dot"></span>全部网址导航<span class="arrow">&#9662;</span></div>
+HTML;
+$anbona_side_first = isset($anbona_cats[0]) ? (int) $anbona_cats[0]->ID : 0;
+foreach ($anbona_cats as $anbona_s) {
+    $anbona_sid   = (int) $anbona_s->ID;
+    $anbona_surl  = $anbona_e($anbona_s->Url);
+    $anbona_sname = $anbona_e($anbona_s->Name);
+    $anbona_sico  = anbona_cat_icon_html($anbona_sid);
+    $anbona_sico  = $anbona_sico !== '' ? $anbona_sico : '<span class="anbona-side-bullet"></span>';
+    $anbona_scls  = $anbona_sid === $anbona_side_first ? 'anbona-side-item on' : 'anbona-side-item';
+    $anbona_side_parts[] = <<<HTML
+<a class="{$anbona_scls}" href="{$anbona_surl}">{$anbona_sico}{$anbona_sname}</a>
+HTML;
+}
+$anbona_side_html = str_replace(array("\r", "\n"), '', implode('', $anbona_side_parts));
+
 /* 提示条 */
 $anbona_msg_html = '';
 if ($anbona_msg !== '') {
@@ -187,7 +190,7 @@ if (!$anbona_ok) {
 <input type="hidden" name="anbona_submit" value="1">
 <div class="anbona-submit-row"><label>网站标题<span>*</span></label><input type="text" name="title" id="anbona-sub-title" maxlength="60" required placeholder="例如：站酷"></div>
 <div class="anbona-submit-row"><label>网站副标题</label><input type="text" name="subtitle" id="anbona-sub-subtitle" maxlength="80" placeholder="一句话介绍，例如：设计师互动平台"></div>
-<div class="anbona-submit-row"><label>网站图标</label><input type="text" name="icon" id="anbona-sub-icon" maxlength="64" placeholder="内置图标名或 Emoji，留空则自动获取站点图标"><div class="anbona-ico-picks">{$anbona_ico_html}</div><div class="anbona-submit-note">只收内置图标名或 Emoji；留空时自动抓取目标站 favicon 并缓存到本站，不引用外站图片。</div></div>
+<div class="anbona-submit-row"><label>网站图标</label><input type="text" name="icon" id="anbona-sub-icon" maxlength="500" placeholder="内置图标名 / Emoji / 图标网址，留空则自动获取"><div class="anbona-ico-picks">{$anbona_ico_html}</div><div class="anbona-submit-note">可填内置图标名、Emoji 或 http(s) 图标网址；点「获取TKD」会自动填入图标地址，也可手动修改或留空自动抓取。</div></div>
 <div class="anbona-submit-row"><label>网站地址（带 http:// 或 https://）<span>*</span></label><div class="anbona-submit-url"><input type="text" name="url" id="anbona-sub-url" maxlength="255" required placeholder="https://example.com"><button type="button" class="anbona-tkd-btn" id="anbona-tkd-btn">获取TKD</button></div><div class="anbona-submit-note" id="anbona-tkd-msg">自动读取目标站标题、关键词与描述，填入上方字段；可手动修改。</div></div>
 <div class="anbona-submit-row"><label>所属分类<span>*</span></label><select name="cateid" required><option value="0">-- 请选择分类 --</option>{$anbona_cats_html}</select></div>
 <div class="anbona-submit-row"><label>网站简介</label><div class="anbona-editor"><div class="anbona-editor-bar"><span>纯文本 · 支持换行</span><span id="anbona-intro-count">0 / 300</span></div><textarea name="intro" id="anbona-intro" maxlength="300" placeholder="简单介绍站点特色，不超过 300 字"></textarea></div></div>
@@ -215,17 +218,26 @@ $anbona_page = <<<HTML
 <header class="anbona-header"><div class="container anbona-header-inner">
 <button id="anbona-menu-btn" class="anbona-menu-btn" type="button" aria-label="展开菜单">&#9776;</button>
 <a class="anbona-brand" href="{$anbona_v['brand']}" title="{$anbona_v['site']}">{$anbona_logo_html}</a>
-<nav class="anbona-topnav" id="anbona-topnav"><a href="{$anbona_v['home']}">首页</a>{$anbona_nav_html}</nav>
+<nav class="anbona-topnav" id="anbona-topnav"><a href="{$anbona_v['home']}" class="on">首页</a>{$anbona_nav_html}</nav>
+<div class="anbona-header-right"><a class="anbona-header-btn anbona-btn-main" href="{$anbona_submit_url}">{$anbona_btn_txt}</a></div>
 </div></header>
-<div class="anbona-submit-wrap">
-<p class="anbona-submit-tipbar">小提示：认真填写和优质的提交内容，我们会加快审核～</p>
-<div class="anbona-submit-card">
+<div class="container anbona-layout">
+<aside class="anbona-sidebar" data-sync="0">{$anbona_side_html}</aside>
+<main class="anbona-main">
+<div class="anbona-crumb"><a href="{$anbona_v['home']}">首页</a><span>&rsaquo;</span><span>申请收录</span></div>
+<article class="anbona-detail">
+<div class="anbona-detail-bar">
 <h1>申请收录</h1>
-<p class="anbona-sub-desc">推荐优质站点，审核通过后即可展示在导航中。</p>
+<div class="anbona-detail-meta"><span>推荐优质站点</span><span>审核通过后展示</span></div>
+</div>
+<div class="anbona-detail-block">
+<p class="anbona-submit-tipbar">小提示：认真填写和优质的提交内容，我们会加快审核～</p>
 {$anbona_msg_html}
 {$anbona_form_html}
 <a class="anbona-submit-back" href="{$anbona_v['home']}">← 返回首页</a>
 </div>
+</article>
+</main>
 </div>
 {$anbona_footer_html}
 <button id="anbona-backtop" class="anbona-backtop" type="button" aria-label="回到顶部">&#8593;</button>

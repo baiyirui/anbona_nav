@@ -1,38 +1,56 @@
-/* 安博纳导航Nav主题 v1.8.4 —— 提交好站页专用样式（静态外置） */
-.anbona-submit-page{padding-top:68px;background:var(--anbona-bg,#F7F9FC);}
-.anbona-submit-wrap{max-width:1120px;margin:34px auto 20px;padding:0 26px;}
-.anbona-submit-tipbar{max-width:460px;margin:0 0 14px;padding:13px 16px;border:1px solid #F0E3B4;border-radius:8px;background:#FFFBEF;color:#8A732F;font-size:12px;line-height:1.6;}
-.anbona-submit-card{width:100%;max-width:460px;background:#fff;border:1px solid rgba(210,226,252,.9);border-radius:10px;box-shadow:0 4px 20px rgba(40,80,160,.08);padding:24px 26px 26px;}
-.anbona-submit-card h1{font-size:21px;color:#1F2D44;margin:0 0 4px;}
-.anbona-submit-card .anbona-sub-desc{color:#7A8699;font-size:12px;margin:0 0 20px;}
-.anbona-submit-row{margin-bottom:15px;}
-.anbona-submit-row label{display:block;font-size:13px;font-weight:600;color:#1F2D44;margin-bottom:6px;}
+/* 安博纳导航Nav主题 v1.8.5 —— 提交好站页专用样式（详情页同款全屏自适应） */
+/* 顶部间距由全局 body{padding-top:68px} 统一提供，本页只负责主内容区 */
+.anbona-submit-page .anbona-detail-block{padding-top:18px;}
+.anbona-submit-tipbar{margin:0 0 18px;padding:12px 15px;border:1px solid var(--anbona-line);border-radius:8px;
+  background:var(--anbona-accent-soft,#E1F7F3);color:var(--anbona-ink-2);font-size:calc(var(--anbona-fs) - 1px);line-height:1.7;}
+
+/* 表单宽屏两列、窄屏单列：标题与副标题并排，其余整行 */
+#anbona-submit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;}
+#anbona-submit-form .anbona-submit-row{min-width:0;margin-bottom:16px;}
+#anbona-submit-form .anbona-submit-row:nth-of-type(n+3){grid-column:1 / -1;}
+.anbona-submit-row label{display:block;font-size:calc(var(--anbona-fs) - 1px);font-weight:600;color:var(--anbona-ink);margin-bottom:6px;}
 .anbona-submit-row label span{color:#E5484D;margin-left:3px;}
-.anbona-submit-row input,.anbona-submit-row select,.anbona-submit-row textarea{width:100%;padding:9px 11px;border:1px solid #D9E3F4;border-radius:5px;font-size:13px;color:#1F2D44;background:#fff;outline:none;box-sizing:border-box;}
-.anbona-submit-row input:focus,.anbona-submit-row select:focus,.anbona-submit-row textarea:focus{border-color:#528BFA;box-shadow:0 0 0 3px rgba(82,139,250,.10);}
-.anbona-submit-row input::placeholder,.anbona-submit-row textarea::placeholder{color:#AEB7C6;}
+.anbona-submit-row input,.anbona-submit-row select,.anbona-submit-row textarea{width:100%;padding:9px 11px;border:1px solid var(--anbona-line);border-radius:6px;
+  font-size:var(--anbona-fs);color:var(--anbona-ink);background:var(--anbona-card,#fff);outline:none;box-sizing:border-box;}
+.anbona-submit-row input:focus,.anbona-submit-row select:focus,.anbona-submit-row textarea:focus{border-color:var(--anbona-primary);box-shadow:0 0 0 3px rgba(82,139,250,.12);}
+.anbona-submit-row input::placeholder,.anbona-submit-row textarea::placeholder{color:var(--anbona-ink-3);}
 .anbona-submit-url{display:flex;gap:8px;}
 .anbona-submit-url input{flex:1;min-width:0;}
-.anbona-tkd-btn{flex:0 0 96px;border:0;border-radius:5px;background:#2E6FE8;color:#fff;font-size:13px;font-weight:600;cursor:pointer;}
-.anbona-tkd-btn:hover{filter:brightness(.94);}
+.anbona-tkd-btn{flex:0 0 100px;border:0;border-radius:6px;background:var(--anbona-primary);color:#fff;font-size:calc(var(--anbona-fs) - 1px);font-weight:600;cursor:pointer;}
+.anbona-tkd-btn:hover{background:var(--anbona-primary-deep);}
 .anbona-tkd-btn:disabled{opacity:.6;cursor:wait;}
-.anbona-ico-picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
-.anbona-ico-picks button{padding:4px 9px;border:1px solid #D9E3F4;border-radius:5px;background:#F7FAFF;color:#2E6FE8;font-size:12px;cursor:pointer;}
-.anbona-ico-picks button:hover{border-color:#528BFA;background:#EEF4FF;}
-.anbona-editor{border:1px solid #D9E3F4;border-radius:5px;overflow:hidden;}
-.anbona-editor-bar{display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 10px;background:#F7F9FC;border-bottom:1px solid #E4EAF4;color:#8895A8;font-size:11px;}
-.anbona-editor textarea{display:block;min-height:130px;border:0;border-radius:0;resize:vertical;line-height:1.7;}
+.anbona-ico-picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.anbona-ico-picks button{padding:4px 9px;border:1px solid var(--anbona-line);border-radius:5px;background:var(--anbona-bg);color:var(--anbona-primary-deep);font-size:calc(var(--anbona-fs) - 2px);cursor:pointer;}
+.anbona-ico-picks button:hover{border-color:var(--anbona-primary);background:var(--anbona-accent-soft,#E1F7F3);}
+.anbona-editor{border:1px solid var(--anbona-line);border-radius:6px;overflow:hidden;}
+.anbona-editor-bar{display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 10px;background:var(--anbona-bg);border-bottom:1px solid var(--anbona-line);color:var(--anbona-ink-3);font-size:calc(var(--anbona-fs) - 3px);}
+.anbona-editor textarea{display:block;min-height:120px;border:0;border-radius:0;resize:vertical;line-height:1.7;}
 .anbona-editor textarea:focus{box-shadow:none;}
-.anbona-submit-btn{width:100%;padding:11px;border:0;border-radius:6px;background:#2E6FE8;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
-.anbona-submit-btn:hover{filter:brightness(.94);}
-.anbona-submit-msg{padding:11px 14px;border-radius:6px;margin-bottom:16px;font-size:12px;}
+.anbona-submit-btn{grid-column:1 / -1;max-width:220px;padding:10px 18px;border:0;border-radius:6px;background:var(--anbona-primary);color:#fff;font-size:var(--anbona-fs);font-weight:600;cursor:pointer;margin-top:2px;}
+.anbona-submit-btn:hover{background:var(--anbona-primary-deep);}
+.anbona-submit-msg{padding:11px 14px;border-radius:6px;margin-bottom:16px;font-size:calc(var(--anbona-fs) - 1px);}
 .anbona-submit-msg.ok{background:#EAF7F0;color:#1E7A4E;border:1px solid #BFE6D2;}
 .anbona-submit-msg.err{background:#FFF0F0;color:#C1323A;border:1px solid #F5C7C9;}
-.anbona-submit-back{display:inline-block;margin-top:14px;color:#2E6FE8;font-size:12px;}
-.anbona-submit-note{margin-top:7px;font-size:11px;color:#8995A8;line-height:1.6;}
-@media(max-width:640px){.anbona-submit-wrap{padding:0 14px;}.anbona-submit-tipbar{max-width:none;}.anbona-submit-card{max-width:none;padding:20px 18px;}.anbona-tkd-btn{flex-basis:80px;}}
-html.anbona-night .anbona-submit-page{background:#1f2430;}
-html.anbona-night .anbona-submit-card{background:#262c38;border-color:#3a4150;}
-html.anbona-night .anbona-submit-card h1,html.anbona-night .anbona-submit-row label{color:#e7ecf5;}
+.anbona-submit-back{display:inline-block;margin-top:16px;color:var(--anbona-primary-deep);font-size:calc(var(--anbona-fs) - 2px);}
+.anbona-submit-back:hover{text-decoration:underline;}
+.anbona-submit-note{margin-top:7px;font-size:calc(var(--anbona-fs) - 3px);color:var(--anbona-ink-3);line-height:1.6;}
+/* 网址查重提示：默认隐藏，查重时按状态显示 */
+.anbona-url-check{display:none;margin-top:7px;padding:7px 11px;border-radius:6px;font-size:calc(var(--anbona-fs) - 2px);line-height:1.5;}
+.anbona-url-check.checking,.anbona-url-check.ok,.anbona-url-check.dup{display:block;}
+.anbona-url-check.checking{background:var(--anbona-bg);border:1px solid var(--anbona-line);color:var(--anbona-ink-3);}
+.anbona-url-check.ok{background:#EAF7F0;color:#1E7A4E;border:1px solid #BFE6D2;}
+.anbona-url-check.dup{background:#FFF0F0;color:#C1323A;border:1px solid #F5C7C9;}
+
+@media(max-width:640px){
+  #anbona-submit-form{grid-template-columns:1fr;gap:0;}
+  .anbona-tkd-btn{flex-basis:80px;}
+}
+
+/* 暗夜：卡片/标题/边框沿用 style.css 的 anbona-detail 规则，这里只补表单控件 */
 html.anbona-night .anbona-submit-row input,html.anbona-night .anbona-submit-row select,html.anbona-night .anbona-submit-row textarea{background:#1f2430;border-color:#3a4150;color:#e7ecf5;}
 html.anbona-night .anbona-editor-bar{background:#202633;border-color:#3a4150;}
+html.anbona-night .anbona-ico-picks button{background:#232C3E;border-color:#3a4150;color:#CFE0FF;}
+html.anbona-night .anbona-submit-tipbar{background:#232C3E;border-color:#3a4150;color:#b9c4d6;}
+html.anbona-night .anbona-url-check.checking{background:#232C3E;border-color:#3a4150;color:#b9c4d6;}
+html.anbona-night .anbona-url-check.ok{background:#1D3A2C;color:#7FE0A8;border-color:#2E5A44;}
+html.anbona-night .anbona-url-check.dup{background:#3A2226;color:#FF9A9F;border-color:#5A3036;}
