@@ -1,12 +1,12 @@
 <?php
 /*
- * 安博纳导航Nav主题 v1.8.5 —— 提交好站（前台独立入口）
+ * 安博纳导航Nav主题 v1.8.6 —— 提交好站（前台独立入口）
  * 访问：zb_users/theme/anbona_nav/submit-form.php
  * 表单提交到本文件自身；「获取 TKD」为同页 AJAX，服务端抓取目标站标题/关键词/描述。
  */
 require_once dirname(__FILE__) . '/../../../zb_system/function/c_system_base.php';
 $zbp->Load();
-require_once dirname(__FILE__) . '/include.php';
+require_once dirname(__FILE__) . '/function.php';
 
 if (!$zbp->CheckPlugin(anbona_id())) {
     http_response_code(404);
@@ -104,13 +104,13 @@ $anbona_v = array(
     'night'      => $anbona_e(anbona_night_mode()),
     'site'       => $anbona_e($zbp->name),
     'favicon'    => $anbona_e(anbona_favicon_url()),
-    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.5'),
-    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.5'),
+    'css_main'   => $anbona_e($anbona_base . 'style/style.css?ver=1.8.6'),
+    'css_submit' => $anbona_e($anbona_base . 'style/submit.css?ver=1.8.6'),
     'body'       => $anbona_e(anbona_body_class() . ' anbona-submit-page'),
     'brand'      => $anbona_e(anbona_brand_url()),
     'home'       => $anbona_e($zbp->host),
-    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.5'),
-    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.5'),
+    'js_main'    => $anbona_e($anbona_base . 'script/main.js?ver=1.8.6'),
+    'js_submit'  => $anbona_e($anbona_base . 'script/submit.js?ver=1.8.6'),
 );
 
 /* 顶栏 LOGO：统一走 SVG 矢量品牌，颜色随顶栏自动适配 */

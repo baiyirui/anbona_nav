@@ -2,7 +2,7 @@
 
 - 演示站：https://cp.abn.cn/
 - 主题主页：https://www.abn.cn/
-- 版本：v1.8.5
+- 版本：v1.8.6
 - 适用：Z-BlogPHP 1.7 及以上，PHP 5.6+
 
 ---
@@ -54,7 +54,7 @@
 2. 进入 Z-BlogPHP 后台 → 主题管理 → 启用「安博纳导航Nav主题」。
 3. 后台顶部出现「安博纳导航Nav主题配置」，点击进入设置页。
 4. 在「基础设置」中上传自己的 LOGO / favicon、填写主站地址与首页文案；在「主题配色」中选择配色方案；在「导航设置」中调整首页分类调用与数量。
-5. 保存后刷新前台。若使用 CDN / EdgeOne，建议把 `/zb_system/*` 设为不缓存，并刷新静态资源缓存（样式链接已带 `?ver=1.8.5`）。
+5. 保存后刷新前台。若使用 CDN / EdgeOne，建议把 `/zb_system/*` 设为不缓存，并刷新静态资源缓存（样式链接已带 `?ver=1.8.6`）。
 
 ## 五、数据字段说明
 
@@ -72,12 +72,15 @@
 ```
 anbona_nav/
 ├── theme.xml               主题信息（名称、版本、后台入口、商店介绍）
-├── include.php             辅助函数、配色方案、后台菜单注册
+├── include.php             主题入口：插件注册 + 接口回调（钩子按名查找，须留此文件）
+├── function.php            函数统一加载入口（按依赖顺序 require functions/ 与库文件）
+├── functions/              业务函数模块（config/category/post/display/submit）
+├── main-tab/               后台 7 个配置页签（由 main.php 按 act 引入）
 ├── icon-lib.php            内置分类图标库（50 款原创 SVG，前后台共用）
 ├── favicon-lib.php         站点 favicon 抓取与本地缓存（按域名哈希）
 ├── submit-lib.php          提交好站数据层（建表 / 校验 / 审核发布）
 ├── submit-form.php         提交好站前台入口（自带 CSRF 与限流）
-├── main.php                后台主题配置页
+├── main.php                后台主题配置页容器（鉴权 / 保存 / 页签分发）
 ├── save.php                LOGO / favicon 上传保存
 ├── logo.png                应用中心主题图标
 ├── screenshot.png          主题缩略图
@@ -94,6 +97,7 @@ anbona_nav/
 
 ## 七、更新记录
 
+- v1.8.6：按评审建议重构代码结构——根目录只保留 `include.php` / `main.php` / `function.php`；`include.php` 仅留插件注册与接口回调，47 个业务函数按职责拆到 `functions/` 五个模块，由 `function.php` 统一按依赖顺序加载；后台 7 个配置页签拆到 `main-tab/`，`main.php` 保留容器、保存分发与页签路由。纯结构重组，功能与前台输出不变。
 - v1.8.5：申请收录页新增网址去重（忽略协议/www/尾斜杠，前端失焦提示 + 后端双重拦截，比对已发布/待审核/历史投稿）；申请收录页改为原生 Page + 专用模板 `submitpage`，提交后生成待审核文章可在文章管理审核；顶栏 Logo 改 SVG 矢量反白并新增「申请收录」按钮；「获取TKD」自动回填图标代理网址（未编码格式）；全新主题字段统一为 `anbona_url` / `anbona_subtitle`，清除旧字段。静态资源串统一为 `?ver=1.8.5`。
 - v1.8.4：按 Z-BlogPHP 应用开发规范速览图做两项低风险优化——后台保存配置后补 `BuildTemplate()`，模板改动即时重建；`anbona_footer_render()` 由 `echo` 改为 `return` HTML 字符串，「申请收录」页去掉 `ob_start()` / `ob_get_clean()` 取页脚的临时写法，模板侧 `echo anbona_footer_render(...)` 保持不变。
 - v1.8.3：按应用开发规范第 23 条，把全部 HTML 拼接改为 Heredoc 一次性组装——`submit-form.php` 整页，`include.php` 的 head 附加内容与文章编辑页字段表单与页脚渲染与配置页标签，`main.php` 的上传行与配色项与列数下拉与分类图标行；不再零散 `echo` / 点号 / `.=` 累积，循环项先拼成字符串变量再 `{$var}` 插值；模板机制与 AJAX 的 `echo json_encode()` 保持原样。
@@ -120,7 +124,7 @@ anbona_nav/
 
 1. 改 `theme.xml` 的 `<version>` 与 `<modified>`，同步各文件头注释与静态资源缓存串 `?ver=`；
 2. 提交并推送 `main`，等 Lint 变绿；
-3. 打 tag 并推送：`git tag v1.8.5 && git push origin v1.8.5`；
+3. 打 tag 并推送：`git tag v1.8.6 && git push origin v1.8.6`；
 4. Pack ZBA 工作流自动出包并在 Release 挂上 `anbona_nav_<version>_<modified>.zba`。
 
 ### 代码规范约定

@@ -3,7 +3,7 @@
 <html lang="zh-CN" class="{php}echo anbona_html_class();{/php}" data-night-mode="{php}echo anbona_night_mode();{/php}">
 <head>
 {template:header}
-<link rel="stylesheet" href="{$host}zb_users/theme/{$theme}/style/submit.css?ver=1.8.5">
+<link rel="stylesheet" href="{$host}zb_users/theme/{$theme}/style/submit.css?ver=1.8.6">
 </head>
 <body class="{php}echo anbona_body_class();{/php}">
 {template:topbar}
@@ -82,7 +82,7 @@ if (isset($_GET['anbona_msg'], $_GET['anbona_text'])) {
 </article>
 </main>
 </div>
-<script src="{$host}zb_users/theme/{$theme}/script/submit.js?ver=1.8.5"></script>
+<script src="{$host}zb_users/theme/{$theme}/script/submit.js?ver=1.8.6"></script>
 {template:footer}
 </body>
 </html>
