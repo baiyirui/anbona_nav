@@ -74,4 +74,3 @@ function anbona_shortname($name)
     if (function_exists('mb_substr')) { return mb_substr((string) $name, 0, 3, 'UTF-8'); }
     return substr((string) $name, 0, 3);
 }
-

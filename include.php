@@ -211,4 +211,3 @@ HTML;
     }
     echo str_replace(array("\r", "\n"), '', implode('', $items));
 }
-

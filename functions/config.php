@@ -104,4 +104,3 @@ function anbona_meta($a, $name)
     }
     return '';
 }
-

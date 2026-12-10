@@ -124,4 +124,3 @@ function anbona_get_cats($limit = 24)
     }
     return $out;
 }
-

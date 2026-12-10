@@ -50,4 +50,3 @@ function anbona_submit_icon_for_fill($site_url)
     $local = anbona_favicon_fetch($site_url);
     return array('url' => $local, 'proxy' => false);
 }
-
